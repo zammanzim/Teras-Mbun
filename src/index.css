@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+  --color-cream: #FAF7F2;
+  --color-cream-deep: #F3ECE0;
+  --color-espresso: #2A1810;
+  --color-cocoa: #6E5A4B;
+  --color-amber-warm: #D97706;
+  --color-terracotta: #C2410C;
+  --color-leaf: #15803D;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #FAF7F2;
+    color: #2A1810;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Sembunyikan scrollbar di bar kategori horizontal tapi tetap bisa di-swipe */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Animasi halus untuk sheet & toast */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: fadeSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ===== Thermal Receipt 58mm Print Layout ===== */
+@media print {
+  @page {
+    size: 58mm auto;
+    margin: 2mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #thermal-receipt-root,
+  #thermal-receipt-root * {
+    visibility: visible !important;
+  }
+
+  #thermal-receipt-root {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 54mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    border: none !important;
+    font-family: "Courier New", Courier, monospace !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

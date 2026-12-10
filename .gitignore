@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+.wrangler/
+
+# Secrets & local env
+.dev.vars
+.env
+.env.local
+.env.*.local
+
+# Generated Cloudflare types (optional to keep or regenerate, keep tracked or ignore)
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db

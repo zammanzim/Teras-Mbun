@@ -1,0 +1,6 @@
+# Salin file ini menjadi .dev.vars untuk pengembangan lokal (JANGAN di-commit ke Git)
+# Ambil connection string dari https://console.neon.tech (pilih region AWS Singapore ap-southeast-1)
+DATABASE_URL="postgresql://neondb_owner:PASSWORD@ep-xxxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require"
+
+# Secret acak minimal 32 karakter untuk signing / keamanan sesi (bisa buat lewat: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
+SESSION_SECRET="ganti-dengan-string-acak-minimal-32-karakter"

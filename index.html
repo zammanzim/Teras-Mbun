@@ -2,152 +2,26 @@
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Teras Mbun — Pesen Enak, Tanpa Ribet</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Teras Mbun — Pesan Enak, Tanpa Ribet</title>
     <meta
       name="description"
-      content="Pesen makanan Teras Mbun lewat web. Pilih menu, kirim pesenan, tinggal nunggu siap."
+      content="Pesan aneka jajanan, makanan hangat, dan minuman segar Teras Mbun langsung dari HP. Pilih menu, bayar QRIS/Tunai, pantau pesanan real-time."
     />
-    <link rel="manifest" href="manifest.webmanifest" />
-    <meta name="theme-color" content="#2a1810" />
+    <meta name="theme-color" content="#2A1810" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,600&family=Outfit:wght@400;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-    />
-    <link rel="stylesheet" href="css/style.css" />
   </head>
-  <body>
-    <header class="topbar">
-      <div class="topbar-inner">
-        <a class="brand" href="/">
-          <span class="logo"><i class="fa-solid fa-bowl-food"></i></span>
-          <span class="nama">Teras Mbun</span>
-        </a>
-        <div class="top-right">
-          <div class="dropdown" id="navDropdown">
-            <button
-              class="btn-hamburger"
-              id="btnNavMenu"
-              aria-label="Buka menu navigasi"
-              aria-expanded="false"
-              aria-controls="navPanel"
-            >
-              <i class="fa-solid fa-bars"></i>
-            </button>
-            <nav class="dropdown-panel" id="navPanel" hidden>
-              <!-- link section di-render dari js/nav.js -->
-            </nav>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <!-- ===== GREETING: full satu layar, di atas ===== -->
-    <section class="greeting" id="greeting">
-      <div class="greet-inner">
-        <span class="greet-emoji">🍜</span>
-        <p class="greet-halo">Selamat datang di</p>
-        <h1 class="greet-judul">Teras <em>Mbun</em></h1>
-        <p class="greet-sub">
-          Nikmati aneka jajanan favorit dan minuman segar. Pilih menu, pesan online, dan tinggal tunggu pesanan siap!
-        </p>
-        <div class="greet-aksi">
-          <a class="btn btn-besar" href="#daftar" id="btnLihatMenu" aria-label="Lihat Menu"
-            >Lihat Menu <i class="fa-solid fa-arrow-down"></i
-          ></a>
-          <a class="btn btn-greet-pesan" href="pesen" aria-label="Pesan Sekarang"
-            ><i class="fa-solid fa-cart-shopping"></i> Pesan Sekarang</a
-          >
-        </div>
-      </div>
-    </section>
-
-    <main class="wrap">
-      <!-- ===== SECTION 1: showcase menu (kartu + foto + deskripsi) ===== -->
-      <section class="seksi" id="daftar">
-        <div class="menu-tampil" id="menuTampil">
-          <p class="kosong">
-            <i class="fa-solid fa-spinner fa-spin"></i> Muat menu…
-          </p>
-        </div>
-      </section>
-
-      <!-- ===== SECTION 2: pesenan pindah ke pesen ===== -->
-
-      <!-- ===== SECTION 3: CTA "Pesan Sekarang" — jaring terakhir
-           sebelum user kabur (muncul setelah semua menu habis di-scroll) ===== -->
-      <section class="cta-bawah" id="ctaBawah">
-        <div class="cta-emojis" aria-hidden="true">
-          <span>🍜</span><span>🧋</span><span>🔥</span><span>😋</span>
-        </div>
-        <p class="cta-kicker">Udah liat menunya?</p>
-        <h2 class="cta-judul">
-          Jangan cuma <em>ngiler</em> — pesan aja sekarang!
-        </h2>
-        <p class="cta-sub">
-          Prosesnya gampang: pilih menu, isi data diri, kirim pesenan. Tinggal
-          tunggu, pesananmu dibuatin dengan sepenuh hati 🧡
-        </p>
-
-        <!-- 3 langkah mini: biar keliatan simpel, gak bikin mikir -->
-        <ol class="cta-langkah">
-          <li>
-            <span class="langkah-no"><i class="fa-solid fa-list-check"></i></span>
-            <b>Pilih menu</b>
-            <small>Tentuin maunya apa hari ini</small>
-          </li>
-          <li>
-            <span class="langkah-no"><i class="fa-solid fa-paper-plane"></i></span>
-            <b>Kirim pesenan</b>
-            <small>Isi nama + jangan lupa catatan</small>
-          </li>
-          <li>
-            <span class="langkah-no"><i class="fa-solid fa-bell-concierge"></i></span>
-            <b>Tunggu siap</b>
-            <small>Ikutin progresnya real-time</small>
-          </li>
-        </ol>
-
-        <div class="cta-aksi">
-          <a class="btn btn-besar" href="pesen"
-            >Pesan Sekarang <i class="fa-solid fa-arrow-right"></i
-          ></a>
-          <a class="btn btn-besar btn-kaca" href="#daftar"
-            >Liat Menu Lagi <i class="fa-solid fa-arrow-up"></i
-          ></a>
-        </div>
-
-        <p class="cta-catatan">
-          <i class="fa-solid fa-circle-info"></i> Bisa ambil di toko atau dikirim
-          ke rumah — bebas pilih!
-        </p>
-      </section>
-    </main>
-
-    <!-- Floating button Pesan Sekarang (muncul saat scroll menu, sembunyi di atas & bawah) -->
-    <div class="floating-pesan" id="floatPesan" aria-hidden="true">
-      <a class="btn btn-besar btn-float-pesan" href="pesen" aria-label="Pesan sekarang">
-        <i class="fa-solid fa-cart-shopping"></i> Pesan Sekarang
-        <i class="fa-solid fa-arrow-right"></i>
-      </a>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js"></script>
-    <script src="js/config.js"></script>
-    <script src="js/toast.js"></script>
-    <script src="js/notice.js"></script>
-    <script src="js/show-popup.js"></script>
-    <script src="js/db.js"></script>
-    <script src="js/nav.js"></script>
-    <script src="js/visitor.js"></script>
-    <script src="js/menu.js"></script>
-    <script src="js/pwa-refresh.js"></script>
+  <body class="bg-[#FAF7F2] text-[#2A1810] antialiased selection:bg-[#D97706]/20 selection:text-[#2A1810]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
