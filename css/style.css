@@ -714,8 +714,9 @@ body::before {
   gap: 14px;
 }
 
-/* level pedas PER kartu (khusus makanan) — selalu keliatan, tapi
-   disabled kalo qty-nya 0 (sama kayak tombol batal/masuk keranjang) */
+/* level pedas PER kartu (khusus makanan) — selalu keliatan & selalu
+   bisa diklik: barisnya buka sheet atur porsi (qty0 pun boleh masuk).
+   .mati = belum ada porsi (labelnya doang yang redup) */
 .level-baris {
   display: flex;
   align-items: center;
@@ -1109,6 +1110,92 @@ body::before {
   font-weight: 600;
   text-align: center;
   padding: 14px 0 8px;
+}
+
+/* ── Panel atur porsi: stepper PER level pedas (1 menu = banyak baris) ── */
+.sheet-porsi .porsi-bantu {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin: 4px 0 10px;
+}
+.porsi-level {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.porsi-baris {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(42, 24, 16, 0.1);
+  border-radius: 13px;
+  padding: 7px 10px;
+}
+.porsi-baris .porsi-nama {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--ink);
+  min-width: 0;
+}
+.porsi-stepper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.porsi-stepper .qty-btn {
+  width: 32px;
+  height: 32px;
+  font-size: 1.05rem;
+  border-radius: 10px;
+}
+.porsi-stepper .qty-num {
+  min-width: 22px;
+  font-size: 0.95rem;
+}
+.porsi-hapus {
+  display: block;
+  margin: 12px auto 0;
+}
+
+/* baris "Pedas" di kartu = tombol (buka atur porsi), bukan chip interaktif */
+button.level-baris {
+  width: 100%;
+  font: inherit;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+button.level-baris:hover .lvl-label {
+  color: #d24a24;
+}
+.lvl-more {
+  font-size: 0.62rem;
+  opacity: 0.55;
+}
+/* chip ringkas di baris kartu: lebar ngikut isi (muat tanda × jumlah porsi) */
+button.level-baris .lvl-chip {
+  width: auto;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 7px;
+  gap: 3px;
+  font-size: 0.74rem;
+}
+button.level-baris .lvl-chip span {
+  font-size: 0.6rem;
+  font-weight: 800;
+  opacity: 0.9;
 }
 
 input[type="text"],

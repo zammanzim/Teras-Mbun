@@ -346,6 +346,50 @@
       <p class="sheet-kosong" id="sheetKosong">Belum ada menu yang dipilih.</p>
     </div>
 
+    <!-- Panel atur porsi: berapa porsi di tiap level pedas —
+         klik baris "Pedas" di kartu menu (bebas beda-beda per porsi) -->
+    <div class="tirai-sheet" id="tiraiPorsi" aria-hidden="true"></div>
+    <div
+      class="sheet-keranjang sheet-porsi"
+      id="sheetPorsi"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="porsiJudul"
+    >
+      <div class="sheet-head">
+        <b
+          ><i class="fa-solid fa-pepper-hot"></i>
+          <span id="porsiJudul">Atur porsi</span>
+          <span class="sheet-jml" id="porsiHarga"></span
+        ></b>
+        <button
+          class="btn btn-kecil btn-kaca"
+          id="btnTutupPorsi"
+          type="button"
+          title="Tutup"
+        >
+          <i class="fa-solid fa-chevron-down"></i>
+        </button>
+      </div>
+      <p class="porsi-bantu">
+        Mau berapa porsi di tiap level? Bebas beda-beda — misal 2 porsi Level
+        3, 1 porsi Level 1.
+      </p>
+      <ul class="porsi-level" id="porsiLevel"></ul>
+      <p class="rincian-total">
+        <span id="porsiRingkas">0 porsi</span><b id="porsiTotal">Rp0</b>
+      </p>
+      <button
+        class="btn btn-kaca btn-kecil porsi-hapus"
+        id="btnKosongPorsi"
+        type="button"
+        hidden
+      >
+        <i class="fa-solid fa-trash"></i> Kosongkan menu ini
+      </button>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js"></script>
     <script src="js/config.js"></script>

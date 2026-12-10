@@ -1,7 +1,8 @@
 // ============================================================
 // pesen.js — halaman PESAN (form).
 // Alur: pilih menu (per kartu: foto + stepper − qty + yang LANGSUNG
-// masuk keranjang + level pedas buat makanan) → nama & WA
+// masuk keranjang; baris "Pedas" → sheet atur porsi, tiap porsi bisa
+// beda level) → nama & WA
 // → diantar (cod) atau ambil di toko → QRIS/tunai → kirim.
 // Validasi berat ada di server (RPC), sini cuma ngecek cepet.
 // ============================================================
@@ -10,8 +11,10 @@ const Pesen = (function () {
   "use strict";
 
   let daftar = []; // isi tabel menu
-  let lvlDraf = new Map(); // level pedas pilihan per kartu (id → 0..5)
+  let lvlDraf = new Map(); // level AKTIF per kartu (id → 0..5) — buat tombol +
   let keranjang = []; // committed: [{id, nama, harga, qty, level}]
+  // 1 menu boleh punya LEBIH dari satu baris (id sama, level beda):
+  // tiap baris = porsi pada SATU level, jadi porsi beda level = beda baris.
   let renderPertama = true; // animasi entrance cuma sekali
 
   const LEVEL = [
@@ -51,7 +54,16 @@ const Pesen = (function () {
   const formatWa = (d) =>
     /^08\d{8,}$/.test(d) ? d.replace(/^(\d{4})(\d{4})(\d+)$/, "$1-$2-$3") : d;
 
-  const ada = (id) => keranjang.find((i) => i.id === id);
+  // ── akses keranjang (banyak baris per menu) ──
+  // key baris = id + level; 1 menu bisa muncul berkali-kali dengan level beda
+  const baris = (id, level) =>
+    keranjang.find((i) => i.id === id && i.level === level);
+  const barisDari = (id) => keranjang.filter((i) => i.id === id);
+  const qtyKartu = (id) => barisDari(id).reduce((s, i) => s + i.qty, 0);
+  const qtyLevel = (id, lv) => {
+    const b = baris(id, lv);
+    return b ? b.qty : 0;
+  };
   const total = () => keranjang.reduce((s, i) => s + i.qty * i.harga, 0);
   const jml = () => keranjang.reduce((s, i) => s + i.qty, 0);
 
@@ -85,6 +97,25 @@ const Pesen = (function () {
   // Kartu dikelompokin per kategori, gaya sama kaya halaman utama.
   const labelKat = (k) => String(k || "lain").replace(/_/g, " ");
 
+  // chip ringkas di baris "Pedas" kartu: level yang ADA di keranjang
+  // (lengkap dengan jumlah porsinya) + level AKTIF — level aktif itu yang
+  // dipakai tombol + di kartu, biar keliatan nambah porsi ke level mana.
+  function isiChips(id) {
+    const aktif = lvlAt(id);
+    const peta = new Map();
+    barisDari(id).forEach((i) =>
+      peta.set(i.level, (peta.get(i.level) || 0) + i.qty),
+    );
+    if (!peta.has(aktif)) peta.set(aktif, 0); // level aktif selalu keliatan
+    return [...peta.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(
+        ([lv, n]) =>
+          `<b class="lvl-chip lv-${lv}${lv === aktif ? " aktif" : ""}" title="Level ${lv}${n ? ` · ${n} porsi` : ""}">${lv}${n ? `<span>×${n}</span>` : ""}</b>`,
+      )
+      .join("");
+  }
+
   function renderPilih() {
     const grid = document.getElementById("gridPilih");
     if (!daftar.length) {
@@ -115,24 +146,19 @@ const Pesen = (function () {
 
   function kartuPilih(m, ix) {
     const anim = renderPertama; // entrance animasi cuma pas load pertama
-    const q = ada(m.id) ? ada(m.id).qty : 0;
-    const lvlNow = lvlAt(m.id);
+    const q = qtyKartu(m.id);
     const adaFoto = !!m.gambar;
-    // level pedas per kartu — khusus makanan, SELALU tampil;
-    // kalo qty-nya 0 chips-nya disabled
+    // level pedas per kartu — khusus makanan, SELALU tampil.
+    // Barisnya = TOMBOL yang buka sheet atur porsi (stepper per level,
+    // bebas beda-beda tiap porsi); chip-nya cuma ringkasan, bukan tombol.
     const levelBaris = isMakanan(m.id)
       ? `
-      <div class="level-baris${q ? "" : " mati"}">
-        <span class="lvl-label"><i class="fa-solid fa-pepper-hot"></i> Pedas</span>
-        <div class="lvl-chips">
-          ${LEVEL.map(
-            (
-              l,
-            ) => `<button type="button" class="lvl-chip lv-${l.v}${lvlNow === l.v ? " aktif" : ""}"
-            data-level="${m.id}:${l.v}" aria-label="${l.label}" title="${l.label}" ${q ? "" : "disabled"}>${l.v}</button>`,
-          ).join("")}
-        </div>
-      </div>`
+      <button type="button" class="level-baris${q ? "" : " mati"}"
+              data-porsi="${m.id}" title="Atur porsi & level pedas"
+              aria-label="Atur porsi dan level pedas ${esc(m.nama)}">
+        <span class="lvl-label"><i class="fa-solid fa-pepper-hot"></i> Pedas <i class="fa-solid fa-chevron-right lvl-more"></i></span>
+        <span class="lvl-chips">${isiChips(m.id)}</span>
+      </button>`
       : "";
     return `<div class="kartu-menu${q ? " di-keranjang" : ""}${anim ? " anim" : ""}"
             data-kartu="${m.id}"
@@ -167,55 +193,177 @@ const Pesen = (function () {
   function patchKartu(id) {
     const kartu = document.querySelector(`[data-kartu="${id}"]`);
     if (!kartu) return; // grid belum ke-render (atau menu gagal muat)
-    const item = ada(id);
-    const q = item ? item.qty : 0;
-    const lvlNow = lvlAt(id);
+    const q = qtyKartu(id);
 
     kartu.classList.toggle("di-keranjang", q > 0);
     kartu.querySelector(".qty-num").textContent = q;
     kartu.querySelector("[data-kurang]").disabled = !q;
 
-    const baris = kartu.querySelector(".level-baris");
-    if (baris) {
-      baris.classList.toggle("mati", !q);
-      baris.querySelectorAll(".lvl-chip").forEach((chip) => {
-        const v = Number(chip.dataset.level.split(":")[1]);
-        chip.disabled = !q;
-        chip.classList.toggle("aktif", v === lvlNow);
-      });
+    const barisEl = kartu.querySelector(".level-baris");
+    if (barisEl) {
+      barisEl.classList.toggle("mati", !q);
+      barisEl.querySelector(".lvl-chips").innerHTML = isiChips(id);
     }
   }
 
   function ubahQty(id, delta) {
     const m = daftar.find((x) => x.id === id);
     if (!m) return;
-    const item = ada(id);
-    const q = Math.max(0, Math.min(50, (item ? item.qty : 0) + delta));
+    const sekarang = qtyKartu(id);
+    const q = Math.max(0, Math.min(50, sekarang + delta));
     if (!q) {
-      if (item) keranjang = keranjang.filter((i) => i.id !== id); // 0 = keluar keranjang
-    } else if (item) {
-      item.qty = q;
-    } else {
-      // pertama kali masuk: level = pilihan sekarang (default 2 / mid);
+      keranjang = keranjang.filter((i) => i.id !== id); // 0 = keluar keranjang
+    } else if (delta > 0 && q > sekarang) {
+      // nambah: masuk ke baris level AKTIF (yang disorot di baris Pedas);
       // minuman gak bawa level (server juga maksa 0)
-      keranjang.push({
-        id: m.id,
-        nama: m.nama,
-        harga: m.harga,
-        qty: q,
-        level: isMakanan(id) ? lvlAt(id) : 0,
+      const lv = isMakanan(id) ? lvlAt(id) : 0;
+      const b = baris(id, lv);
+      if (b) b.qty += q - sekarang;
+      else
+        keranjang.push({
+          id: m.id,
+          nama: m.nama,
+          harga: m.harga,
+          qty: q - sekarang,
+          level: lv,
+        });
+    } else if (delta < 0 && q < sekarang) {
+      // ngurangi: baris level aktif dulu, sisanya baris level lain
+      const aktif = isMakanan(id) ? lvlAt(id) : 0;
+      const urut = barisDari(id).sort(
+        (a, b) => (b.level === aktif) - (a.level === aktif),
+      );
+      let sisa = sekarang - q;
+      urut.forEach((b) => {
+        const ambil = Math.min(b.qty, sisa);
+        b.qty -= ambil;
+        sisa -= ambil;
       });
+      keranjang = keranjang.filter((i) => i.qty > 0);
     }
     patchKartu(id);
     renderRingkas();
   }
 
-  function ubahLevel(id, v) {
-    lvlDraf.set(id, Math.max(0, Math.min(5, v)));
-    const item = ada(id);
-    if (item) item.level = isMakanan(id) ? lvlDraf.get(id) : 0; // ikut kalo udah di keranjang
-    patchKartu(id);
-    renderRingkas();
+  // ── sheet ATUR PORSI: stepper per level (0..5) ──
+  // Dibuka dari baris "Pedas" di kartu. Semua aksi nulis LANGSUNG ke
+  // keranjang (gak ada tombol simpan) — konsisten sama stepper di kartu.
+  let porsiId = null; // menu yang lagi diatur di sheet
+
+  function porsiTerbuka() {
+    return document
+      .getElementById("sheetPorsi")
+      .classList.contains("terbuka");
+  }
+
+  function bukaPorsi(id) {
+    if (!isMakanan(id)) return; // minuman gak bawa level
+    porsiId = id;
+    renderPorsi();
+    document.getElementById("sheetPorsi").classList.add("terbuka");
+    document.getElementById("tiraiPorsi").classList.add("terbuka");
+    document.getElementById("sheetPorsi").setAttribute("aria-hidden", "false");
+    document.getElementById("tiraiPorsi").setAttribute("aria-hidden", "false");
+  }
+
+  function tutupPorsi() {
+    porsiId = null;
+    document.getElementById("sheetPorsi").classList.remove("terbuka");
+    document.getElementById("tiraiPorsi").classList.remove("terbuka");
+    document.getElementById("sheetPorsi").setAttribute("aria-hidden", "true");
+    document.getElementById("tiraiPorsi").setAttribute("aria-hidden", "true");
+  }
+
+  function renderPorsi() {
+    if (porsiId == null) return;
+    const m = daftar.find((x) => x.id === porsiId);
+    if (!m) return tutupPorsi();
+    const aktif = lvlAt(m.id);
+    const q = qtyKartu(m.id);
+
+    document.getElementById("porsiJudul").textContent = m.nama;
+    document.getElementById("porsiHarga").textContent =
+      rupiah(m.harga) + "/porsi";
+    document.getElementById("porsiLevel").innerHTML = LEVEL.map((l) => {
+      const n = qtyLevel(m.id, l.v);
+      return `<li class="porsi-baris">
+        <span class="porsi-nama">
+          <b class="lvl-chip lv-${l.v}${l.v === aktif ? " aktif" : ""}">${l.v}</b>
+          ${esc(l.label)}
+        </span>
+        <span class="porsi-stepper">
+          <button type="button" class="qty-btn" data-kurang-lv="${l.v}"
+            ${n ? "" : "disabled"} aria-label="Kurangi ${esc(l.label)}">−</button>
+          <b class="qty-num">${n}</b>
+          <button type="button" class="qty-btn" data-tambah-lv="${l.v}"
+            aria-label="Tambah ${esc(l.label)}">+</button>
+        </span>
+      </li>`;
+    }).join("");
+    document.getElementById("porsiRingkas").textContent = q + " porsi";
+    document.getElementById("porsiTotal").textContent = rupiah(q * m.harga);
+    document.getElementById("btnKosongPorsi").hidden = !q;
+  }
+
+  function ubahPorsi(lv, delta) {
+    const id = porsiId;
+    const m = daftar.find((x) => x.id === id);
+    if (!m) return;
+    // level yang disentuh jadi "aktif" — tombol + di kartu nambah ke sini
+    lvlDraf.set(id, lv);
+    const totalKini = qtyKartu(id);
+    const lama = qtyLevel(id, lv);
+    // batas: 0..50 per level, total per menu juga maks 50 (sama kaya server)
+    const n = Math.max(0, Math.min(lama + delta, 50, 50 - (totalKini - lama)));
+    if (n !== lama) {
+      if (n === 0) {
+        keranjang = keranjang.filter(
+          (i) => !(i.id === id && i.level === lv),
+        );
+      } else {
+        const b = baris(id, lv);
+        if (b) b.qty = n;
+        else
+          keranjang.push({
+            id: m.id,
+            nama: m.nama,
+            harga: m.harga,
+            qty: n,
+            level: lv,
+          });
+      }
+    }
+    patchKartu(id); // qty + chip aktif di kartu ikut sync
+    renderRingkas(); // ringkasan + bar total + draf kesimpen
+    renderPorsi(); // angka di sheet (jalan walau kepentok batas)
+  }
+
+  // daftar item buat ringkasan / sheet keranjang: 1 menu digabung jadi
+  // SATU baris (qty total + rincian tiap level) biar gak keliatan dobel
+  function barisKeranjang() {
+    const peta = new Map();
+    keranjang.forEach((i) => {
+      let g = peta.get(i.id);
+      if (!g) {
+        g = { nama: i.nama, harga: i.harga, qty: 0, lvl: [] };
+        peta.set(i.id, g);
+      }
+      g.qty += i.qty;
+      g.lvl.push({ v: i.level || 0, n: i.qty });
+    });
+    return [...peta.values()]
+      .map((g) => {
+        const rame = g.lvl.length > 1; // beda level → tiap porsi dikasih tanda
+        const tanda = g.lvl
+          .filter((l) => rame || l.v > 0)
+          .map(
+            (l) =>
+              ` <b class="lvl-item">🌶️Lv${l.v}${l.n > 1 ? "×" + l.n : ""}</b>`,
+          )
+          .join("");
+        return `<li><span>${esc(g.nama)} ${g.qty}x${tanda}</span><b>${rupiah(g.qty * g.harga)}</b></li>`;
+      })
+      .join("");
   }
 
   function renderRingkas() {
@@ -226,7 +374,7 @@ const Pesen = (function () {
       box.innerHTML = `
         <h2><i class="fa-solid fa-receipt"></i> Ringkasan</h2>
         <ul class="daftar-item">
-          ${keranjang.map((i) => `<li><span>${esc(i.nama)} ${i.qty}x${i.level > 0 ? ` <b class="lvl-item">🌶️${i.level}</b>` : ""}</span><b>${rupiah(i.qty * i.harga)}</b></li>`).join("")}
+          ${barisKeranjang()}
           ${ongkir() ? `<li class="rincian-ongkir"><span>Ongkir COD <i class="fa-solid fa-circle-info" title="gak fix"></i></span><b>+${rupiah(ongkir())}</b></li>` : ""}
           <li class="rincian-total"><span>Total</span><b>${rupiah(totalBayar())}</b></li>
         </ul>
@@ -599,12 +747,7 @@ const Pesen = (function () {
     if (kosongEl) kosongEl.hidden = !kosong;
     if (!box) return;
     box.innerHTML =
-      keranjang
-        .map(
-          (i) =>
-            `<li><span>${esc(i.nama)} ${i.qty}x${i.level > 0 ? ` <b class="lvl-item">🌶️${i.level}</b>` : ""}</span><b>${rupiah(i.qty * i.harga)}</b></li>`,
-        )
-        .join("") +
+      barisKeranjang() +
       (ongkir()
         ? `<li><span>Ongkir COD <b class="lvl-item">gak fix</b></span><b>+${rupiah(ongkir())}</b></li>`
         : "");
@@ -775,6 +918,7 @@ const Pesen = (function () {
 
     // form + keranjang dibersihin dulu: kalo pelanggan tombol "back",
     // halaman gak nunjukin keranjang basi (bisa kekirim dobel)
+    if (porsiTerbuka()) tutupPorsi();
     keranjang = [];
     lvlDraf.clear();
     document.getElementById("formPesen").reset();
@@ -825,17 +969,35 @@ const Pesen = (function () {
     document.getElementById("btnGmaps").href =
       "https://maps.app.goo.gl/4pnqfbtSeEEeg9NC9";
 
-    // klik di kartu menu: stepper − qty + / level pedas
+    // klik di kartu menu: stepper − qty + / baris Pedas (buka atur porsi)
     document.getElementById("gridPilih").addEventListener("click", (e) => {
       const t = e.target.closest("[data-tambah]");
       const k = e.target.closest("[data-kurang]");
-      const lv = e.target.closest("[data-level]");
+      const p = e.target.closest("[data-porsi]");
       if (t) ubahQty(Number(t.dataset.tambah), 1);
       else if (k) ubahQty(Number(k.dataset.kurang), -1);
-      else if (lv) {
-        const [id, v] = lv.dataset.level.split(":").map(Number);
-        ubahLevel(id, v);
-      }
+      else if (p) bukaPorsi(Number(p.dataset.porsi));
+    });
+
+    // sheet atur porsi: stepper per level pedas (nulis langsung ke keranjang)
+    document.getElementById("porsiLevel").addEventListener("click", (e) => {
+      const t = e.target.closest("[data-tambah-lv]");
+      const k = e.target.closest("[data-kurang-lv]");
+      if (t) ubahPorsi(Number(t.dataset.tambahLv), 1);
+      else if (k) ubahPorsi(Number(k.dataset.kurangLv), -1);
+    });
+    document
+      .getElementById("btnTutupPorsi")
+      .addEventListener("click", tutupPorsi);
+    document
+      .getElementById("tiraiPorsi")
+      .addEventListener("click", tutupPorsi);
+    document.getElementById("btnKosongPorsi").addEventListener("click", () => {
+      if (porsiId == null) return;
+      keranjang = keranjang.filter((i) => i.id !== porsiId);
+      patchKartu(porsiId);
+      renderRingkas();
+      renderPorsi();
     });
 
     document.getElementById("formPesen").addEventListener("submit", kirim);

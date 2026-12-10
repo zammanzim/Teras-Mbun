@@ -113,7 +113,9 @@ const TmDb = (function () {
 
     // ── nulis (RPC, wajib validasi server-side) ──
     // items: [{id, qty, level}] — level 0..5 per item (minuman dipaksa 0
-    // server); total + level_pedas (tertinggi) dihitung ulang oleh Postgres
+    // server); 1 id boleh muncul berkali-kali dengan level beda (porsi
+    // beda level = baris terpisah); total + level_pedas (tertinggi)
+    // dihitung ulang oleh Postgres
     // ambil: "cod" (diantar) | "ambil" (nyamperin ke toko)
     // bayar: "qris" | "tunai" — alamat wajib kalo ambil = "cod"
     // kapan: "sekarang" | "besok" | "custom" — waktuTeks wajib kalo custom
