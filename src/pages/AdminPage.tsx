@@ -19,9 +19,18 @@ import { MenuManager } from "../components/admin/MenuManager";
 import { StaffManager } from "../components/admin/StaffManager";
 import { StoreSettingsPanel } from "../components/admin/StoreSettingsPanel";
 import { VoucherZoneManager } from "../components/admin/VoucherZoneManager";
+import { GlidingTabs, type GlidingTabItem } from "../components/ui/GlidingTabs";
 import { useToast } from "../components/ui/ToastProvider";
 
 type AdminTab = "menu" | "promo" | "settings" | "staff" | "analytics";
+
+const ADMIN_TABS: Array<GlidingTabItem<AdminTab>> = [
+  { key: "menu", label: "Menu & Stok", icon: UtensilsCrossed },
+  { key: "promo", label: "Voucher & Zona", icon: Tag },
+  { key: "settings", label: "Warung & QRIS", icon: Settings },
+  { key: "staff", label: "Staf", icon: Users },
+  { key: "analytics", label: "Omzet & Analitik", icon: BarChart3 },
+];
 
 export function AdminPage() {
   const { toast } = useToast();
@@ -64,29 +73,29 @@ export function AdminPage() {
   if (!staff) return null;
 
   return (
-    <div className="min-h-dvh pb-16">
-      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#2A1810]/86 text-[#FAF7F2] shadow-sm backdrop-blur-md">
+    <div className="tm-view-enter min-h-dvh pb-16">
+      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#22120B]/86 text-[#FAF7F2] shadow-sm backdrop-blur-lg">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D97706] text-[#2A1810]">
+          <div className="group flex items-center gap-2.5">
+            <span className="tm-logo-tilt flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#FBBF24] to-[#D97706] text-[#2A1810] shadow-xs">
               <ShieldCheck className="h-5 w-5" />
             </span>
             <div className="leading-tight">
               <span className="font-display block text-base font-bold">Admin Teras Mbun</span>
-              <span className="block text-[11px] text-[#E7D8C9]/80">Owner · {staff.nama}</span>
+              <span className="block text-[11px] text-[#E7D8C9]/85">Owner · {staff.nama}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5">
             <Link
               to="/dapur"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#15803D] px-3 py-2 text-xs font-bold text-white hover:bg-[#166534]"
+              className="tm-press inline-flex items-center gap-1.5 rounded-xl bg-[#15803D] px-3 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#166534]"
             >
               <ChefHat className="h-4 w-4" /> Dapur
             </Link>
             <Link
               to="/"
-              className="rounded-xl bg-white/10 p-2 text-[#E7D8C9] hover:bg-white/20"
+              className="tm-press rounded-xl bg-white/10 p-2 text-[#E7D8C9] hover:bg-white/20"
               title="Storefront"
             >
               <Store className="h-4 w-4" />
@@ -94,7 +103,7 @@ export function AdminPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="rounded-xl bg-white/10 p-2 text-[#E7D8C9] hover:bg-red-600/80 hover:text-white"
+              className="tm-press rounded-xl bg-white/10 p-2 text-[#E7D8C9] hover:bg-red-600/80 hover:text-white"
               title="Keluar"
             >
               <LogOut className="h-4 w-4" />
@@ -104,40 +113,16 @@ export function AdminPage() {
       </header>
 
       <main className="mx-auto max-w-5xl space-y-5 px-4 pt-5">
-        {/* Navigasi Tab Admin */}
-        <nav className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
-          {(
-            [
-              ["menu", "Menu & Stok", UtensilsCrossed],
-              ["promo", "Voucher & Zona", Tag],
-              ["settings", "Warung & QRIS", Settings],
-              ["staff", "Staf", Users],
-              ["analytics", "Omzet & Analitik", BarChart3],
-            ] as Array<[AdminTab, string, typeof UtensilsCrossed]>
-          ).map(([key, label, Icon]) => {
-            const active = tab === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setTab(key)}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-bold transition ${
-                  active
-                    ? "border-[#F59E0B] bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] text-[#2A1810] shadow-xs"
-                    : "border-white/18 bg-[#2A1810]/70 text-[#FFF8EE] backdrop-blur-sm hover:bg-[#2A1810]/90"
-                }`}
-              >
-                <Icon className="h-4 w-4" /> {label}
-              </button>
-            );
-          })}
-        </nav>
+        {/* Gliding Pill Admin Tabs */}
+        <GlidingTabs items={ADMIN_TABS} value={tab} onChange={setTab} variant="glass" />
 
-        {tab === "menu" && <MenuManager />}
-        {tab === "promo" && <VoucherZoneManager />}
-        {tab === "settings" && <StoreSettingsPanel />}
-        {tab === "staff" && <StaffManager currentStaffId={staff.id} />}
-        {tab === "analytics" && <AnalyticsPanel />}
+        <div key={tab} className="tm-view-enter">
+          {tab === "menu" && <MenuManager />}
+          {tab === "promo" && <VoucherZoneManager />}
+          {tab === "settings" && <StoreSettingsPanel />}
+          {tab === "staff" && <StaffManager currentStaffId={staff.id} />}
+          {tab === "analytics" && <AnalyticsPanel />}
+        </div>
       </main>
     </div>
   );

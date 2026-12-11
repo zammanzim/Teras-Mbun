@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Copy, Printer } from "lucide-react";
 import {
   FULFILLMENT_LABEL,
@@ -17,9 +18,12 @@ interface Props {
 
 export function Receipt58mmModal({ order, settings, onClose }: Props) {
   const { toast } = useToast();
-  if (!order) return null;
+  const lastOrderRef = useRef<OrderRecord | null>(order);
+  if (order) lastOrderRef.current = order;
+  const viewOrder = order || lastOrderRef.current;
+  if (!viewOrder) return null;
 
-  const waktuWib = new Date(order.created_at).toLocaleString("id-ID", {
+  const waktuWib = new Date(viewOrder.created_at).toLocaleString("id-ID", {
     timeZone: "Asia/Jakarta",
     day: "2-digit",
     month: "short",
@@ -29,16 +33,16 @@ export function Receipt58mmModal({ order, settings, onClose }: Props) {
   });
 
   function copyReceiptText() {
-    if (!order) return;
+    if (!viewOrder) return;
     const lines = [
       `=== ${(settings?.store_name || "TERAS MBUN").toUpperCase()} ===`,
-      `Nota: #${order.kode}`,
+      `Nota: #${viewOrder.kode}`,
       `Waktu: ${waktuWib} WIB`,
-      `Pemesan: ${order.nama} (${order.wa})`,
-      `Metode: ${FULFILLMENT_LABEL[order.metode_ambil]}${order.nomor_meja ? ` (${order.nomor_meja})` : ""}`,
-      order.alamat ? `Alamat: ${order.alamat}` : "",
+      `Pemesan: ${viewOrder.nama} (${viewOrder.wa})`,
+      `Metode: ${FULFILLMENT_LABEL[viewOrder.metode_ambil]}${viewOrder.nomor_meja ? ` (${viewOrder.nomor_meja})` : ""}`,
+      viewOrder.alamat ? `Alamat: ${viewOrder.alamat}` : "",
       `--------------------------------`,
-      ...order.items.map((it) => {
+      ...viewOrder.items.map((it) => {
         const extra = [
           it.level_pedas > 0 ? `Lv.${it.level_pedas}` : "",
           ...it.opsi_terpilih.map((o) => o.pilihan),
@@ -49,12 +53,12 @@ export function Receipt58mmModal({ order, settings, onClose }: Props) {
         return `${it.qty}x ${it.nama_snapshot}${extra ? ` (${extra})` : ""} — ${formatRupiah(it.subtotal)}`;
       }),
       `--------------------------------`,
-      `Subtotal: ${formatRupiah(order.subtotal)}`,
-      order.diskon > 0 ? `Diskon (${order.voucher_kode || ""}): -${formatRupiah(order.diskon)}` : "",
-      order.ongkir > 0 ? `Ongkir: +${formatRupiah(order.ongkir)}` : "",
-      `TOTAL: ${formatRupiah(order.total)}`,
-      `Bayar: ${order.metode_bayar.toUpperCase()} (${PAYMENT_STATUS_META[order.status_bayar].label})`,
-      order.catatan ? `Catatan: ${order.catatan}` : "",
+      `Subtotal: ${formatRupiah(viewOrder.subtotal)}`,
+      viewOrder.diskon > 0 ? `Diskon (${viewOrder.voucher_kode || ""}): -${formatRupiah(viewOrder.diskon)}` : "",
+      viewOrder.ongkir > 0 ? `Ongkir: +${formatRupiah(viewOrder.ongkir)}` : "",
+      `TOTAL: ${formatRupiah(viewOrder.total)}`,
+      `Bayar: ${viewOrder.metode_bayar.toUpperCase()} (${PAYMENT_STATUS_META[viewOrder.status_bayar].label})`,
+      viewOrder.catatan ? `Catatan: ${viewOrder.catatan}` : "",
       `Terima kasih sudah memesan!`,
     ].filter(Boolean);
 
@@ -68,7 +72,7 @@ export function Receipt58mmModal({ order, settings, onClose }: Props) {
     <Modal
       open={!!order}
       onClose={onClose}
-      title={`Nota #${order.kode}`}
+      title={`Nota #${viewOrder.kode}`}
       subtitle="Siap cetak thermal 58mm atau salin nota digital"
       maxWidthClass="max-w-sm"
     >
@@ -90,25 +94,25 @@ export function Receipt58mmModal({ order, settings, onClose }: Props) {
 
           <div className="space-y-0.5">
             <div className="flex justify-between font-bold">
-              <span>#{order.kode}</span>
+              <span>#{viewOrder.kode}</span>
               <span>{waktuWib}</span>
             </div>
-            <p>Pembeli: {order.nama}</p>
-            <p>WA: {order.wa}</p>
+            <p>Pembeli: {viewOrder.nama}</p>
+            <p>WA: {viewOrder.wa}</p>
             <p>
-              Terima: {FULFILLMENT_LABEL[order.metode_ambil]}
-              {order.nomor_meja ? ` (${order.nomor_meja})` : ""}
+              Terima: {FULFILLMENT_LABEL[viewOrder.metode_ambil]}
+              {viewOrder.nomor_meja ? ` (${viewOrder.nomor_meja})` : ""}
             </p>
-            {order.alamat && <p>Alamat: {order.alamat}</p>}
-            {order.kapan === "terjadwal" && order.waktu_teks && (
-              <p className="font-bold">Jadwal: {order.waktu_teks}</p>
+            {viewOrder.alamat && <p>Alamat: {viewOrder.alamat}</p>}
+            {viewOrder.kapan === "terjadwal" && viewOrder.waktu_teks && (
+              <p className="font-bold">Jadwal: {viewOrder.waktu_teks}</p>
             )}
           </div>
 
           <div className="my-2 border-t border-dashed border-stone-400" />
 
           <div className="space-y-1.5">
-            {order.items.map((it, idx) => (
+            {viewOrder.items.map((it, idx) => (
               <div key={idx}>
                 <div className="flex justify-between gap-2 font-bold">
                   <span>
@@ -136,36 +140,36 @@ export function Receipt58mmModal({ order, settings, onClose }: Props) {
           <div className="space-y-0.5">
             <div className="flex justify-between">
               <span>Subtotal</span>
-              <span>{formatRupiah(order.subtotal)}</span>
+              <span>{formatRupiah(viewOrder.subtotal)}</span>
             </div>
-            {order.diskon > 0 && (
+            {viewOrder.diskon > 0 && (
               <div className="flex justify-between">
-                <span>Diskon ({order.voucher_kode || "Promo"})</span>
-                <span>-{formatRupiah(order.diskon)}</span>
+                <span>Diskon ({viewOrder.voucher_kode || "Promo"})</span>
+                <span>-{formatRupiah(viewOrder.diskon)}</span>
               </div>
             )}
-            {order.metode_ambil === "delivery" && (
+            {viewOrder.metode_ambil === "delivery" && (
               <div className="flex justify-between">
                 <span>Ongkir</span>
                 <span>
-                  {order.ongkir_perlu_konfirmasi ? "Konfirmasi" : formatRupiah(order.ongkir)}
+                  {viewOrder.ongkir_perlu_konfirmasi ? "Konfirmasi" : formatRupiah(viewOrder.ongkir)}
                 </span>
               </div>
             )}
             <div className="mt-1 flex justify-between border-t border-dashed border-stone-400 pt-1 text-xs font-bold">
               <span>TOTAL</span>
-              <span>{formatRupiah(order.total)}</span>
+              <span>{formatRupiah(viewOrder.total)}</span>
             </div>
             <div className="flex justify-between text-[10px]">
-              <span>Bayar: {order.metode_bayar.toUpperCase()}</span>
-              <span>{PAYMENT_STATUS_META[order.status_bayar].label}</span>
+              <span>Bayar: {viewOrder.metode_bayar.toUpperCase()}</span>
+              <span>{PAYMENT_STATUS_META[viewOrder.status_bayar].label}</span>
             </div>
           </div>
 
-          {order.catatan && (
+          {viewOrder.catatan && (
             <>
               <div className="my-2 border-t border-dashed border-stone-400" />
-              <p className="text-[10px]">Catatan: {order.catatan}</p>
+              <p className="text-[10px]">Catatan: {viewOrder.catatan}</p>
             </>
           )}
 
@@ -179,14 +183,14 @@ export function Receipt58mmModal({ order, settings, onClose }: Props) {
           <button
             type="button"
             onClick={() => window.print()}
-            className="flex items-center justify-center gap-1.5 rounded-xl bg-[#2A1810] py-2.5 text-xs font-bold text-white hover:bg-[#C2410C]"
+            className="tm-press flex items-center justify-center gap-1.5 rounded-xl bg-[#2A1810] py-2.5 text-xs font-bold text-white hover:bg-[#C2410C]"
           >
             <Printer className="h-4 w-4" /> Cetak 58mm
           </button>
           <button
             type="button"
             onClick={copyReceiptText}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#DFD3C3] bg-white py-2.5 text-xs font-bold text-[#2A1810] hover:bg-[#F3ECE0]"
+            className="tm-press flex items-center justify-center gap-1.5 rounded-xl border border-[#DFD3C3] bg-white py-2.5 text-xs font-bold text-[#2A1810] hover:bg-[#F3ECE0]"
           >
             <Copy className="h-4 w-4" /> Salin Teks
           </button>

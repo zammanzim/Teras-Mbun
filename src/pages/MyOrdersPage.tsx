@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -15,7 +15,6 @@ import {
   RefreshCw,
   Search,
   Sparkles,
-  Wifi,
   XCircle,
 } from "lucide-react";
 import {
@@ -28,9 +27,10 @@ import {
   type StoreSettings,
 } from "../../shared/types";
 import { api } from "../lib/api";
-import { loadOrderTokens, saveOrderToken } from "../lib/storage";
+import { loadCart, loadOrderTokens, saveOrderToken } from "../lib/storage";
 import { buildBuyerToSellerMessage, buildWhatsAppUrl } from "../lib/whatsapp";
 import { QrisPaymentBox } from "../components/customer/QrisPaymentBox";
+import { CommandDock } from "../components/ui/CommandDock";
 import { setGlobalBgMediaId } from "../components/ui/GlobalBackground";
 import { useToast } from "../components/ui/ToastProvider";
 
@@ -75,43 +75,45 @@ export function MyOrdersPage() {
   const [showOlder, setShowOlder] = useState(false);
   const [liveConnected, setLiveConnected] = useState(false);
 
-  // Cari pesanan dari HP lain (Kode + 4 digit terakhir WA)
   const [lookupOpen, setLookupOpen] = useState(false);
   const [lookupKode, setLookupKode] = useState("");
   const [lookupWa4, setLookupWa4] = useState("");
   const [lookupLoading, setLookupLoading] = useState(false);
 
   const socketsRef = useRef<WebSocket[]>([]);
+  const cartCount = loadCart().reduce((s, c) => s + c.qty, 0);
 
-  const loadOrders = useCallback(async (silent = false) => {
-    if (urlToken) saveOrderToken(urlToken);
-    const tokens = loadOrderTokens();
+  const loadOrders = useCallback(
+    async (silent = false) => {
+      if (urlToken) saveOrderToken(urlToken);
+      const tokens = loadOrderTokens();
 
-    if (!silent) setLoading(true);
-    try {
-      const [sf, ordRes] = await Promise.all([
-        api.getStorefront().catch(() => null),
-        tokens.length > 0 ? api.trackByTokens(tokens) : Promise.resolve({ orders: [] }),
-      ]);
-      if (sf) {
-        setSettings(sf.settings);
-        setGlobalBgMediaId(sf.settings.cover_media_id);
+      if (!silent) setLoading(true);
+      try {
+        const [sf, ordRes] = await Promise.all([
+          api.getStorefront().catch(() => null),
+          tokens.length > 0 ? api.trackByTokens(tokens) : Promise.resolve({ orders: [] }),
+        ]);
+        if (sf) {
+          setSettings(sf.settings);
+          setGlobalBgMediaId(sf.settings.cover_media_id);
+        }
+        setOrders(ordRes.orders);
+      } catch (err) {
+        if (!silent) {
+          toast(err instanceof Error ? err.message : "Gagal memuat riwayat pesanan.", "error");
+        }
+      } finally {
+        if (!silent) setLoading(false);
       }
-      setOrders(ordRes.orders);
-    } catch (err) {
-      if (!silent) {
-        toast(err instanceof Error ? err.message : "Gagal memuat riwayat pesanan.", "error");
-      }
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }, [urlToken, toast]);
+    },
+    [urlToken, toast],
+  );
 
   useEffect(() => {
     loadOrders(false);
   }, [loadOrders]);
 
-  // WebSocket live terisolasi per tracking_token untuk pesanan yang masih aktif
   useEffect(() => {
     socketsRef.current.forEach((ws) => {
       try {
@@ -193,29 +195,29 @@ export function MyOrdersPage() {
   const visibleOrders = showOlder ? orders : orders.slice(0, 1);
 
   return (
-    <div className="min-h-dvh pb-16">
-      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#2A1810]/82 text-[#FAF7F2] backdrop-blur-md">
+    <div className="tm-view-enter min-h-dvh pb-28 sm:pb-16">
+      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#22120B]/84 text-[#FAF7F2] shadow-sm backdrop-blur-lg">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm font-bold text-[#FFF8EE] hover:bg-white/12"
+            className="tm-press inline-flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm font-bold text-[#FFF8EE] hover:bg-white/12"
           >
             <ArrowLeft className="h-4 w-4 text-[#FBBF24]" /> Kembali ke Menu
           </Link>
 
           <div className="flex items-center gap-2">
             {liveConnected && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-1 text-[11px] font-bold text-emerald-300">
-                <Wifi className="h-3 w-3" /> Live
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/18 px-2.5 py-1 text-[11px] font-extrabold text-emerald-200">
+                <span className="tm-live-dot is-green" /> Live
               </span>
             )}
             <button
               type="button"
               onClick={() => loadOrders(false)}
-              className="rounded-xl border border-white/15 bg-white/10 p-2 text-[#FFF8EE] hover:bg-white/20"
+              className="tm-press rounded-xl border border-white/15 bg-white/10 p-2 text-[#FFF8EE] hover:bg-white/20"
               aria-label="Segarkan status"
             >
-              <RefreshCw className="h-4 w-4" />
+              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             </button>
           </div>
         </div>
@@ -224,94 +226,111 @@ export function MyOrdersPage() {
       <main className="mx-auto max-w-2xl space-y-5 px-4 pt-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h1 className="font-display text-2xl font-bold text-[#FFF8EE] drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
+            <h1 className="font-display text-2xl font-bold text-[#FFF8EE] drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)]">
               Pesanan Saya
             </h1>
-            <p className="text-xs text-[#F3E6D3]/85">
+            <p className="text-xs text-[#F3E6D3]/90">
               Status pesananmu terupdate otomatis tanpa perlu refresh.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setLookupOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-[#2A1810]/70 px-3 py-2 text-xs font-bold text-[#FFF8EE] shadow-xs backdrop-blur-sm hover:bg-[#2A1810]/90"
+            className="tm-press inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-[#22120B]/75 px-3.5 py-2 text-xs font-bold text-[#FFF8EE] shadow-xs backdrop-blur-md hover:bg-[#22120B]/92"
           >
-            <Search className="h-3.5 w-3.5 text-[#FBBF24]" /> Lacak dari HP Lain
+            <Search className="h-3.5 w-3.5 text-[#FBBF24]" />
+            <span>{lookupOpen ? "Tutup Pencarian" : "Lacak dari HP Lain"}</span>
           </button>
         </div>
 
-        {/* Form Lacak Lintas Perangkat (Privasi Aman: wajib Kode + 4 digit akhir WA) */}
-        {lookupOpen && (
-          <form
-            onSubmit={handleLookup}
-            className="animate-rise space-y-3 rounded-2xl border border-[#DFD3C3] bg-white p-4 shadow-xs"
-          >
-            <p className="text-xs font-semibold text-[#6E5A4B]">
-              Masukkan kode pesanan (contoh: <b>TM-7K4P</b>) dan <b>4 digit terakhir nomor WA</b>{" "}
-              untuk menjaga privasi alamatmu.
-            </p>
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              <input
-                type="text"
-                required
-                value={lookupKode}
-                onChange={(e) => setLookupKode(e.target.value.toUpperCase())}
-                placeholder="Kode (mis. TM-7K4P)"
-                className="rounded-xl border border-[#DFD3C3] bg-[#FAF7F2]/60 px-3.5 py-2.5 text-sm uppercase outline-none focus:border-[#D97706] focus:bg-white"
-              />
-              <input
-                type="text"
-                required
-                inputMode="numeric"
-                maxLength={4}
-                value={lookupWa4}
-                onChange={(e) => setLookupWa4(e.target.value.replace(/\D/g, "").slice(0, 4))}
-                placeholder="4 digit akhir No. WA"
-                className="rounded-xl border border-[#DFD3C3] bg-[#FAF7F2]/60 px-3.5 py-2.5 text-sm outline-none focus:border-[#D97706] focus:bg-white"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={lookupLoading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2A1810] py-2.5 text-xs font-bold text-white hover:bg-[#43271A] disabled:opacity-50"
+        {/* Smooth Accordion Lacak Lintas Perangkat */}
+        <div className={`tm-accordion ${lookupOpen ? "open" : ""}`}>
+          <div>
+            <form
+              onSubmit={handleLookup}
+              className="space-y-3 rounded-2xl border border-[#DFD3C3] bg-[#FFFBF4]/98 p-4 shadow-md"
             >
-              {lookupLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-              Cari Pesanan
-            </button>
-          </form>
-        )}
+              <p className="text-xs font-semibold text-[#6E5A4B]">
+                Masukkan kode pesanan (contoh: <b>TM-7K4P</b>) dan{" "}
+                <b>4 digit terakhir nomor WA</b> untuk menjaga privasi alamatmu.
+              </p>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <input
+                  type="text"
+                  required
+                  value={lookupKode}
+                  onChange={(e) => setLookupKode(e.target.value.toUpperCase())}
+                  placeholder="Kode (mis. TM-7K4P)"
+                  className="rounded-xl border border-[#DFD3C3] bg-white px-3.5 py-2.5 text-sm uppercase outline-none focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/20"
+                />
+                <input
+                  type="text"
+                  required
+                  inputMode="numeric"
+                  maxLength={4}
+                  value={lookupWa4}
+                  onChange={(e) => setLookupWa4(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                  placeholder="4 digit akhir No. WA"
+                  className="rounded-xl border border-[#DFD3C3] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/20"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={lookupLoading}
+                className="tm-press flex w-full items-center justify-center gap-2 rounded-xl bg-[#2A1810] py-2.5 text-xs font-bold text-white hover:bg-[#C2410C] disabled:opacity-50"
+              >
+                {lookupLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Search className="h-4 w-4" />
+                )}
+                Cari Pesanan
+              </button>
+            </form>
+          </div>
+        </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center rounded-3xl border border-[#EAE2D6] bg-white py-14 text-sm text-[#6E5A4B]">
-            <Loader2 className="h-7 w-7 animate-spin text-[#C2410C]" />
-            <p className="mt-2 font-semibold">Mengambil status pesanan…</p>
+          <div className="space-y-4 rounded-3xl border border-white/40 bg-[#FFFBF4]/95 p-5 shadow-lg">
+            <div className="flex items-center justify-between">
+              <div className="tm-skel h-7 w-32 rounded-lg" />
+              <div className="tm-skel h-6 w-24 rounded-full" />
+            </div>
+            <div className="grid grid-cols-4 gap-2">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="tm-skel h-14 rounded-xl" />
+              ))}
+            </div>
+            <div className="tm-skel h-24 w-full rounded-2xl" />
           </div>
         ) : orders.length === 0 ? (
-          <div className="rounded-3xl border border-[#EAE2D6] bg-white p-10 text-center shadow-xs">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FEF3C7] text-[#C2410C]">
+          <div className="tm-card-enter rounded-3xl border border-white/45 bg-[#FFFBF4]/96 p-10 text-center shadow-lg">
+            <div className="tm-float-gentle mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FEF3C7] text-[#C2410C] shadow-xs">
               <ReceiptText className="h-7 w-7" />
             </div>
             <h2 className="font-display mt-4 text-xl font-bold text-[#2A1810]">
               Belum ada pesanan di HP ini
             </h2>
             <p className="mt-1.5 text-sm text-[#6E5A4B]">
-              Semua pesanan yang kamu buat bakal otomatis tersimpan di sini.
+              Semua pesanan yang kamu buat bakal otomatis tersimpan dan terpantau live di sini.
             </p>
             <Link
               to="/"
-              className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-[#C2410C] px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#9A3412]"
+              className="tm-press mt-5 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#C2410C] to-[#EA580C] px-6 py-3 text-sm font-extrabold text-white shadow-md"
             >
-              <Plus className="h-4 w-4" /> Lihat Menu & Pesan
+              <Plus className="h-4 w-4" /> Lihat Menu &amp; Pesan
             </Link>
           </div>
         ) : (
           <>
             <div className="space-y-4">
-              {visibleOrders.map((order) => {
+              {visibleOrders.map((order, orderIdx) => {
                 const statusMeta = ORDER_STATUS_META[order.status];
                 const payMeta = PAYMENT_STATUS_META[order.status_bayar];
                 const steps = order.metode_ambil === "delivery" ? DELIVERY_STEPS : PROGRESS_STEPS;
                 const curStep = stepIndex(order);
+                const progressPct =
+                  curStep <= 0 ? 12 : Math.min(100, Math.round(((curStep + 0.5) / steps.length) * 100));
                 const sellerWaUrl = settings?.wa_penjual
                   ? buildWhatsAppUrl(settings.wa_penjual, buildBuyerToSellerMessage(order))
                   : null;
@@ -319,7 +338,8 @@ export function MyOrdersPage() {
                 return (
                   <section
                     key={order.id}
-                    className="space-y-4 rounded-3xl border border-[#EAE2D6] bg-white p-5 shadow-xs"
+                    style={{ "--tm-i": orderIdx } as CSSProperties}
+                    className="tm-card-enter space-y-4 rounded-3xl border border-white/45 bg-[#FFFBF4]/97 p-5 shadow-lg"
                   >
                     {/* Header Kode & Status */}
                     <div className="flex flex-wrap items-start justify-between gap-2">
@@ -328,12 +348,13 @@ export function MyOrdersPage() {
                           #{order.kode}
                         </span>
                         <p className="mt-0.5 flex items-center gap-1 text-xs text-[#8A7460]">
-                          <Clock className="h-3.5 w-3.5" /> {formatWibDateTime(order.created_at)} WIB
+                          <Clock className="h-3.5 w-3.5" /> {formatWibDateTime(order.created_at)}{" "}
+                          WIB
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
-                          className="rounded-full px-3 py-1 text-xs font-extrabold"
+                          className="rounded-full px-3 py-1 text-xs font-extrabold shadow-xs"
                           style={{ backgroundColor: statusMeta.bg, color: statusMeta.color }}
                         >
                           {statusMeta.label}
@@ -359,33 +380,41 @@ export function MyOrdersPage() {
                         </div>
                       </div>
                     ) : (
-                      <ol className="grid grid-cols-4 gap-1.5">
-                        {steps.map((st, idx) => {
-                          const done = curStep > idx;
-                          const active = curStep === idx;
-                          return (
-                            <li
-                              key={st.status}
-                              className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2.5 text-center text-[11px] font-bold transition ${
-                                active
-                                  ? "border-[#C2410C] bg-[#C2410C] text-white shadow-xs"
-                                  : done
-                                    ? "border-[#15803D]/30 bg-[#F0FDF4] text-[#166534]"
-                                    : "border-[#F0E8DC] bg-[#FAF7F2] text-[#9A8775]"
-                              }`}
-                            >
-                              {done ? (
-                                <Check className="h-3.5 w-3.5" />
-                              ) : active ? (
-                                <Sparkles className="h-3.5 w-3.5" />
-                              ) : (
-                                <span className="h-3.5 w-3.5 leading-none">{idx + 1}</span>
-                              )}
-                              <span>{st.label}</span>
-                            </li>
-                          );
-                        })}
-                      </ol>
+                      <div className="space-y-2">
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFE6D8]">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-[#15803D] via-[#F59E0B] to-[#C2410C] transition-all duration-500 ease-out"
+                            style={{ width: `${progressPct}%` }}
+                          />
+                        </div>
+                        <ol className="grid grid-cols-4 gap-1.5">
+                          {steps.map((st, idx) => {
+                            const done = curStep > idx;
+                            const active = curStep === idx;
+                            return (
+                              <li
+                                key={st.status}
+                                className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2.5 text-center text-[11px] font-bold transition-all duration-300 ${
+                                  active
+                                    ? "scale-[1.03] border-[#C2410C] bg-gradient-to-b from-[#EA580C] to-[#C2410C] text-white shadow-sm"
+                                    : done
+                                      ? "border-[#15803D]/30 bg-[#F0FDF4] text-[#166534]"
+                                      : "border-[#F0E8DC] bg-[#FAF7F2] text-[#9A8775]"
+                                }`}
+                              >
+                                {done ? (
+                                  <Check className="h-3.5 w-3.5" />
+                                ) : active ? (
+                                  <Sparkles className="h-3.5 w-3.5" />
+                                ) : (
+                                  <span className="h-3.5 w-3.5 leading-none">{idx + 1}</span>
+                                )}
+                                <span>{st.label}</span>
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      </div>
                     )}
 
                     {/* Pembayaran QRIS + Upload Bukti Bayar */}
@@ -395,13 +424,13 @@ export function MyOrdersPage() {
                       onProofUploaded={() => loadOrders(true)}
                     />
 
-                    {/* Tombol Hubungi Penjual (Cadangan WA) */}
+                    {/* Tombol Hubungi Penjual */}
                     {sellerWaUrl && (
                       <a
                         href={sellerWaUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#15803D] px-4 py-3 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#166534]"
+                        className="tm-press flex w-full items-center justify-center gap-2 rounded-2xl bg-[#15803D] px-4 py-3 text-xs font-extrabold text-white shadow-xs hover:bg-[#166534]"
                       >
                         <MessageCircle className="h-4 w-4" /> Hubungi Penjual via WhatsApp
                       </a>
@@ -435,7 +464,7 @@ export function MyOrdersPage() {
                                 <p className="text-xs italic text-[#8A7460]">"{it.catatan_item}"</p>
                               )}
                             </div>
-                            <span className="shrink-0 font-bold text-[#2A1810]">
+                            <span className="tabular shrink-0 font-bold text-[#2A1810]">
                               {formatRupiah(it.subtotal)}
                             </span>
                           </li>
@@ -445,18 +474,22 @@ export function MyOrdersPage() {
                       <div className="mt-3 space-y-1 border-t border-[#F0E8DC] pt-3 text-xs">
                         <div className="flex justify-between text-[#6E5A4B]">
                           <span>Subtotal</span>
-                          <span className="font-semibold">{formatRupiah(order.subtotal)}</span>
+                          <span className="tabular font-semibold">
+                            {formatRupiah(order.subtotal)}
+                          </span>
                         </div>
                         {order.diskon > 0 && (
                           <div className="flex justify-between text-[#15803D]">
                             <span>Diskon ({order.voucher_kode || "Promo"})</span>
-                            <span className="font-bold">-{formatRupiah(order.diskon)}</span>
+                            <span className="tabular font-bold">
+                              -{formatRupiah(order.diskon)}
+                            </span>
                           </div>
                         )}
                         {order.metode_ambil === "delivery" && (
                           <div className="flex justify-between text-[#6E5A4B]">
                             <span>Ongkir ({order.zona_ongkir_nama || "Antar"})</span>
-                            <span className="font-semibold">
+                            <span className="tabular font-semibold">
                               {order.ongkir_perlu_konfirmasi
                                 ? "Menunggu Konfirmasi"
                                 : `+${formatRupiah(order.ongkir)}`}
@@ -465,7 +498,9 @@ export function MyOrdersPage() {
                         )}
                         <div className="flex justify-between pt-1 text-sm font-extrabold text-[#2A1810]">
                           <span>Total</span>
-                          <span className="text-[#15803D]">{formatRupiah(order.total)}</span>
+                          <span className="tabular text-[#15803D]">
+                            {formatRupiah(order.total)}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -521,7 +556,7 @@ export function MyOrdersPage() {
               <button
                 type="button"
                 onClick={() => setShowOlder((v) => !v)}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-white/35 bg-[#2A1810]/65 py-3 text-xs font-bold text-[#FFF8EE] backdrop-blur-sm hover:bg-[#2A1810]/85"
+                className="tm-press flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-white/35 bg-[#22120B]/70 py-3 text-xs font-bold text-[#FFF8EE] backdrop-blur-md hover:bg-[#22120B]/90"
               >
                 {showOlder ? (
                   <>
@@ -529,7 +564,8 @@ export function MyOrdersPage() {
                   </>
                 ) : (
                   <>
-                    <ChevronDown className="h-4 w-4" /> Lihat semua riwayat pesanan ({orders.length})
+                    <ChevronDown className="h-4 w-4" /> Lihat semua riwayat pesanan ({orders.length}
+                    )
                   </>
                 )}
               </button>
@@ -537,6 +573,8 @@ export function MyOrdersPage() {
           </>
         )}
       </main>
+
+      <CommandDock cartCount={cartCount} savedOrderCount={orders.length} />
     </div>
   );
 }

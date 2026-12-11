@@ -12,6 +12,7 @@ import {
   Plus,
   QrCode,
   Send,
+  ShoppingBag,
   Store,
   Tag,
   Trash2,
@@ -32,7 +33,7 @@ import {
 } from "../../../shared/types";
 import { api } from "../../lib/api";
 import { loadBuyerProfile, saveBuyerProfile, type CartLine } from "../../lib/storage";
-import { Modal } from "../ui/Modal";
+import { TmSheet } from "../ui/TmSheet";
 import { useToast } from "../ui/ToastProvider";
 
 interface Props {
@@ -72,7 +73,9 @@ export function CheckoutDrawer({
   const [wa, setWa] = useState("");
   const [alamat, setAlamat] = useState("");
   const [nomorMeja, setNomorMeja] = useState("");
-  const [metodeAmbil, setMetodeAmbil] = useState<FulfillmentMethod>(availableMethods[0] || "delivery");
+  const [metodeAmbil, setMetodeAmbil] = useState<FulfillmentMethod>(
+    availableMethods[0] || "delivery",
+  );
   const [zonaId, setZonaId] = useState<number | null>(zones[0]?.id ?? null);
   const [metodeBayar, setMetodeBayar] = useState<PaymentMethod>("qris");
   const [kapan, setKapan] = useState<OrderScheduleType>(
@@ -81,7 +84,6 @@ export function CheckoutDrawer({
   const [waktuTeks, setWaktuTeks] = useState("");
   const [catatan, setCatatan] = useState("");
 
-  // Voucher state
   const [voucherInput, setVoucherInput] = useState("");
   const [appliedVoucher, setAppliedVoucher] = useState<{
     kode: string;
@@ -89,7 +91,6 @@ export function CheckoutDrawer({
     diskon: number;
   } | null>(null);
   const [checkingVoucher, setCheckingVoucher] = useState(false);
-
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -109,12 +110,12 @@ export function CheckoutDrawer({
     }
   }, [open, availableMethods, zones, storeStatus.can_order_now, metodeAmbil, zonaId]);
 
+  const totalQty = useMemo(() => cart.reduce((s, c) => s + c.qty, 0), [cart]);
   const subtotal = useMemo(
     () => cart.reduce((acc, item) => acc + item.harga_satuan * item.qty, 0),
     [cart],
   );
 
-  // Reset voucher bila subtotal berubah drastis agar nominal selalu sinkron
   useEffect(() => {
     if (appliedVoucher && subtotal === 0) {
       setAppliedVoucher(null);
@@ -217,19 +218,52 @@ export function CheckoutDrawer({
     }
   }
 
+  const footer = (
+    <div className="flex items-center justify-between gap-3">
+      <div className="min-w-0">
+        <span className="block text-[11px] font-bold text-[#6E5A4B]">Total Bayar</span>
+        <span
+          key={grandTotal}
+          className="tm-pop-bump tabular font-display block text-xl font-bold text-[#15803D]"
+        >
+          {formatRupiah(grandTotal)}
+        </span>
+      </div>
+      <button
+        type="submit"
+        form="tm-checkout-form"
+        disabled={submitting || cart.length === 0}
+        className="tm-press inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#C2410C] to-[#EA580C] px-6 py-3.5 text-sm font-extrabold text-white shadow-md disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {submitting ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" /> Mengirim…
+          </>
+        ) : (
+          <>
+            <Send className="h-4 w-4" /> Kirim Pesanan
+          </>
+        )}
+      </button>
+    </div>
+  );
+
   return (
-    <Modal
+    <TmSheet
       open={open}
       onClose={onClose}
       title="Checkout Pesanan"
       subtitle="Cek pesanan dan lengkapi data dalam 1 layar"
-      maxWidthClass="max-w-xl"
+      icon={ShoppingBag}
+      badge={totalQty > 0 ? `${totalQty} item` : null}
+      size="default"
+      footer={footer}
     >
-      <form onSubmit={handleSubmit} className="space-y-5 p-5">
+      <form id="tm-checkout-form" onSubmit={handleSubmit} className="space-y-4 p-5">
         {/* 1. Ringkasan Keranjang */}
-        <section className="rounded-2xl border border-[#EAE2D6] bg-white p-4">
+        <section className="rounded-2xl border border-[#EAE2D6] bg-white p-4 shadow-xs">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-bold text-[#2A1810]">Daftar Menu ({cart.reduce((s, c) => s + c.qty, 0)} item)</h3>
+            <h3 className="text-sm font-bold text-[#2A1810]">Daftar Menu ({totalQty} item)</h3>
             <button
               type="button"
               onClick={onClose}
@@ -244,7 +278,10 @@ export function CheckoutDrawer({
           ) : (
             <ul className="divide-y divide-[#F0E8DC]">
               {cart.map((line) => (
-                <li key={line.key} className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                <li
+                  key={line.key}
+                  className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                >
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-[#2A1810]">{line.nama}</p>
                     <div className="mt-0.5 flex flex-wrap gap-1.5 text-xs text-[#6E5A4B]">
@@ -263,7 +300,7 @@ export function CheckoutDrawer({
                     {line.catatan_item && (
                       <p className="mt-1 text-xs italic text-[#8A7460]">"{line.catatan_item}"</p>
                     )}
-                    <p className="mt-1 text-xs font-bold text-[#15803D]">
+                    <p className="tabular mt-1 text-xs font-bold text-[#15803D]">
                       {formatRupiah(line.harga_satuan * line.qty)}
                     </p>
                   </div>
@@ -274,16 +311,22 @@ export function CheckoutDrawer({
                       onClick={() =>
                         line.qty <= 1 ? onRemoveLine(line.key) : onChangeQty(line.key, -1)
                       }
-                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E5D9C5] bg-[#FAF7F2] text-[#2A1810] hover:bg-[#EFE6D8]"
+                      className="tm-press flex h-7 w-7 items-center justify-center rounded-lg border border-[#E5D9C5] bg-[#FAF7F2] text-[#2A1810] hover:bg-[#EFE6D8]"
                       aria-label="Kurangi"
                     >
-                      {line.qty <= 1 ? <Trash2 className="h-3.5 w-3.5 text-red-600" /> : <Minus className="h-3.5 w-3.5" />}
+                      {line.qty <= 1 ? (
+                        <Trash2 className="h-3.5 w-3.5 text-red-600" />
+                      ) : (
+                        <Minus className="h-3.5 w-3.5" />
+                      )}
                     </button>
-                    <span className="min-w-[20px] text-center text-xs font-extrabold">{line.qty}</span>
+                    <span className="tabular min-w-[20px] text-center text-xs font-extrabold">
+                      {line.qty}
+                    </span>
                     <button
                       type="button"
                       onClick={() => onChangeQty(line.key, 1)}
-                      className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2A1810] text-white hover:bg-[#43271A]"
+                      className="tm-press flex h-7 w-7 items-center justify-center rounded-lg bg-[#2A1810] text-white hover:bg-[#43271A]"
                       aria-label="Tambah"
                     >
                       <Plus className="h-3.5 w-3.5" />
@@ -296,7 +339,7 @@ export function CheckoutDrawer({
         </section>
 
         {/* 2. Data Pemesan */}
-        <section className="space-y-3 rounded-2xl border border-[#EAE2D6] bg-white p-4">
+        <section className="space-y-3 rounded-2xl border border-[#EAE2D6] bg-white p-4 shadow-xs">
           <h3 className="text-sm font-bold text-[#2A1810]">Data Pemesan</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
@@ -309,11 +352,13 @@ export function CheckoutDrawer({
                 onChange={(e) => setNama(e.target.value)}
                 placeholder="Nama panggilan kamu"
                 autoComplete="name"
-                className="w-full rounded-xl border border-[#DFD3C3] bg-[#FAF7F2]/50 px-3.5 py-2.5 text-sm outline-none focus:border-[#D97706] focus:bg-white focus:ring-2 focus:ring-[#D97706]/20"
+                className="w-full rounded-xl border border-[#DFD3C3] bg-[#FAF7F2]/50 px-3.5 py-2.5 text-sm outline-none transition focus:border-[#D97706] focus:bg-white focus:ring-2 focus:ring-[#D97706]/20"
               />
             </label>
             <label className="block">
-              <span className="mb-1 block text-xs font-semibold text-[#6E5A4B]">No. WhatsApp *</span>
+              <span className="mb-1 block text-xs font-semibold text-[#6E5A4B]">
+                No. WhatsApp *
+              </span>
               <input
                 type="tel"
                 required
@@ -323,14 +368,14 @@ export function CheckoutDrawer({
                 onChange={(e) => setWa(formatWaDisplay(e.target.value))}
                 placeholder="08xx-xxxx-xxxx"
                 autoComplete="tel"
-                className="w-full rounded-xl border border-[#DFD3C3] bg-[#FAF7F2]/50 px-3.5 py-2.5 text-sm outline-none focus:border-[#D97706] focus:bg-white focus:ring-2 focus:ring-[#D97706]/20"
+                className="w-full rounded-xl border border-[#DFD3C3] bg-[#FAF7F2]/50 px-3.5 py-2.5 text-sm outline-none transition focus:border-[#D97706] focus:bg-white focus:ring-2 focus:ring-[#D97706]/20"
               />
             </label>
           </div>
         </section>
 
         {/* 3. Cara Terima & Zona Ongkir */}
-        <section className="space-y-3 rounded-2xl border border-[#EAE2D6] bg-white p-4">
+        <section className="space-y-3 rounded-2xl border border-[#EAE2D6] bg-white p-4 shadow-xs">
           <h3 className="text-sm font-bold text-[#2A1810]">Cara Terima Pesanan</h3>
           <div className="grid grid-cols-3 gap-2">
             {availableMethods.map((m) => {
@@ -343,7 +388,7 @@ export function CheckoutDrawer({
                   key={m}
                   type="button"
                   onClick={() => setMetodeAmbil(m)}
-                  className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-xs font-bold transition ${
+                  className={`tm-press flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-xs font-bold ${
                     active
                       ? "border-[#15803D] bg-[#F0FDF4] text-[#166534] shadow-xs"
                       : "border-[#EAE2D6] bg-[#FAF7F2]/60 text-[#6E5A4B] hover:border-[#D97706]/50"
@@ -357,7 +402,7 @@ export function CheckoutDrawer({
           </div>
 
           {metodeAmbil === "delivery" && (
-            <div className="space-y-3 pt-1">
+            <div className="tm-view-enter space-y-3 pt-1">
               <div>
                 <span className="mb-1.5 block text-xs font-semibold text-[#6E5A4B]">
                   Pilih Zona Jarak Ongkir *
@@ -370,7 +415,7 @@ export function CheckoutDrawer({
                         key={z.id}
                         type="button"
                         onClick={() => setZonaId(z.id)}
-                        className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition ${
+                        className={`tm-press flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left ${
                           active
                             ? "border-[#15803D] bg-[#F0FDF4]"
                             : "border-[#EAE2D6] bg-[#FAF7F2]/50 hover:border-[#D97706]/50"
@@ -383,7 +428,7 @@ export function CheckoutDrawer({
                           )}
                         </div>
                         <span
-                          className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-extrabold ${
+                          className={`tabular shrink-0 rounded-full px-2.5 py-1 text-xs font-extrabold ${
                             z.perlu_konfirmasi
                               ? "bg-[#FEF3C7] text-[#92400E]"
                               : "bg-white text-[#15803D] shadow-xs"
@@ -399,7 +444,7 @@ export function CheckoutDrawer({
 
               <label className="block">
                 <span className="mb-1 block text-xs font-semibold text-[#6E5A4B]">
-                  Alamat Lengkap & Patokan *
+                  Alamat Lengkap &amp; Patokan *
                 </span>
                 <textarea
                   rows={2}
@@ -408,19 +453,21 @@ export function CheckoutDrawer({
                   value={alamat}
                   onChange={(e) => setAlamat(e.target.value)}
                   placeholder="Nama jalan, nomor rumah, RT/RW, patokan depan rumah…"
-                  className="w-full rounded-xl border border-[#DFD3C3] bg-[#FAF7F2]/50 px-3.5 py-2.5 text-sm outline-none focus:border-[#D97706] focus:bg-white focus:ring-2 focus:ring-[#D97706]/20"
+                  className="w-full rounded-xl border border-[#DFD3C3] bg-[#FAF7F2]/50 px-3.5 py-2.5 text-sm outline-none transition focus:border-[#D97706] focus:bg-white focus:ring-2 focus:ring-[#D97706]/20"
                 />
               </label>
             </div>
           )}
 
           {metodeAmbil === "pickup" && (
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-[#EAE2D6] bg-[#FAF7F2] p-3">
+            <div className="tm-view-enter flex items-center justify-between gap-3 rounded-xl border border-[#EAE2D6] bg-[#FAF7F2] p-3">
               <div className="flex items-start gap-2.5 text-xs">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C2410C]" />
                 <div>
                   <p className="font-bold text-[#2A1810]">{settings.store_name}</p>
-                  <p className="text-[#6E5A4B]">{settings.alamat_toko || "Ambil langsung di lokasi warung"}</p>
+                  <p className="text-[#6E5A4B]">
+                    {settings.alamat_toko || "Ambil langsung di lokasi warung"}
+                  </p>
                 </div>
               </div>
               {settings.gmaps_url && (
@@ -428,7 +475,7 @@ export function CheckoutDrawer({
                   href={settings.gmaps_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-[#15803D] shadow-xs hover:bg-[#F0FDF4]"
+                  className="tm-press inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-[#15803D] shadow-xs hover:bg-[#F0FDF4]"
                 >
                   Maps <ExternalLink className="h-3 w-3" />
                 </a>
@@ -437,7 +484,7 @@ export function CheckoutDrawer({
           )}
 
           {metodeAmbil === "dine_in" && (
-            <label className="block">
+            <label className="tm-view-enter block">
               <span className="mb-1 block text-xs font-semibold text-[#6E5A4B]">
                 Nomor Meja / Area Duduk (opsional)
               </span>
@@ -454,7 +501,7 @@ export function CheckoutDrawer({
         </section>
 
         {/* 4. Jadwal Pesanan & Metode Pembayaran */}
-        <section className="space-y-4 rounded-2xl border border-[#EAE2D6] bg-white p-4">
+        <section className="space-y-4 rounded-2xl border border-[#EAE2D6] bg-white p-4 shadow-xs">
           <div>
             <h3 className="mb-2 text-sm font-bold text-[#2A1810]">Waktu Pesanan</h3>
             <div className="grid grid-cols-2 gap-2">
@@ -462,7 +509,7 @@ export function CheckoutDrawer({
                 type="button"
                 disabled={!storeStatus.can_order_now}
                 onClick={() => setKapan("sekarang")}
-                className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition ${
+                className={`tm-press flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold ${
                   kapan === "sekarang"
                     ? "border-[#15803D] bg-[#F0FDF4] text-[#166534]"
                     : "border-[#EAE2D6] bg-[#FAF7F2]/60 text-[#6E5A4B]"
@@ -473,7 +520,7 @@ export function CheckoutDrawer({
               <button
                 type="button"
                 onClick={() => setKapan("terjadwal")}
-                className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition ${
+                className={`tm-press flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold ${
                   kapan === "terjadwal"
                     ? "border-[#15803D] bg-[#F0FDF4] text-[#166534]"
                     : "border-[#EAE2D6] bg-[#FAF7F2]/60 text-[#6E5A4B]"
@@ -484,11 +531,11 @@ export function CheckoutDrawer({
             </div>
             {!storeStatus.can_order_now && (
               <p className="mt-1.5 text-[11px] font-medium text-[#B45309]">
-                Warung sedang dalam mode Pre-Order. Tentukan hari & jam yang kamu mau di bawah.
+                Warung sedang dalam mode Pre-Order. Tentukan hari &amp; jam yang kamu mau di bawah.
               </p>
             )}
             {kapan === "terjadwal" && (
-              <div className="mt-2.5 space-y-2">
+              <div className="tm-view-enter mt-2.5 space-y-2">
                 <div className="flex flex-wrap gap-1.5">
                   {["Hari ini jam 17:00", "Habis Maghrib", "Besok jam 12:00", "Besok sore"].map(
                     (preset) => (
@@ -496,7 +543,7 @@ export function CheckoutDrawer({
                         key={preset}
                         type="button"
                         onClick={() => setWaktuTeks(preset)}
-                        className="rounded-full border border-[#E5D9C5] bg-[#FAF7F2] px-2.5 py-1 text-[11px] font-semibold text-[#6E5A4B] hover:border-[#D97706] hover:text-[#2A1810]"
+                        className="tm-press rounded-full border border-[#E5D9C5] bg-[#FAF7F2] px-2.5 py-1 text-[11px] font-semibold text-[#6E5A4B] hover:border-[#D97706] hover:text-[#2A1810]"
                       >
                         {preset}
                       </button>
@@ -522,7 +569,7 @@ export function CheckoutDrawer({
               <button
                 type="button"
                 onClick={() => setMetodeBayar("qris")}
-                className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition ${
+                className={`tm-press flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold ${
                   metodeBayar === "qris"
                     ? "border-[#15803D] bg-[#F0FDF4] text-[#166534]"
                     : "border-[#EAE2D6] bg-[#FAF7F2]/60 text-[#6E5A4B]"
@@ -533,7 +580,7 @@ export function CheckoutDrawer({
               <button
                 type="button"
                 onClick={() => setMetodeBayar("tunai")}
-                className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition ${
+                className={`tm-press flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold ${
                   metodeBayar === "tunai"
                     ? "border-[#15803D] bg-[#F0FDF4] text-[#166534]"
                     : "border-[#EAE2D6] bg-[#FAF7F2]/60 text-[#6E5A4B]"
@@ -546,13 +593,13 @@ export function CheckoutDrawer({
         </section>
 
         {/* 5. Voucher & Catatan Pesanan */}
-        <section className="space-y-3 rounded-2xl border border-[#EAE2D6] bg-white p-4">
+        <section className="space-y-3 rounded-2xl border border-[#EAE2D6] bg-white p-4 shadow-xs">
           <div>
             <span className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#6E5A4B]">
               <Tag className="h-3.5 w-3.5 text-[#D97706]" /> Kode Voucher (opsional)
             </span>
             {appliedVoucher ? (
-              <div className="flex items-center justify-between rounded-xl border border-[#15803D]/40 bg-[#F0FDF4] px-3.5 py-2.5">
+              <div className="tm-view-enter flex items-center justify-between rounded-xl border border-[#15803D]/40 bg-[#F0FDF4] px-3.5 py-2.5">
                 <div className="flex items-center gap-2 text-xs">
                   <Check className="h-4 w-4 text-[#15803D]" />
                   <span className="font-extrabold text-[#166534]">{appliedVoucher.kode}</span>
@@ -586,7 +633,7 @@ export function CheckoutDrawer({
                   type="button"
                   disabled={!voucherInput.trim() || checkingVoucher}
                   onClick={handleApplyVoucher}
-                  className="rounded-xl bg-[#2A1810] px-4 py-2 text-xs font-bold text-white hover:bg-[#43271A] disabled:opacity-45"
+                  className="tm-press rounded-xl bg-[#2A1810] px-4 py-2 text-xs font-bold text-white hover:bg-[#43271A] disabled:opacity-45"
                 >
                   {checkingVoucher ? "Cek…" : "Pakai"}
                 </button>
@@ -609,52 +656,32 @@ export function CheckoutDrawer({
           </label>
         </section>
 
-        {/* 6. Rincian Pembayaran & Submit */}
-        <section className="rounded-2xl border border-[#EAE2D6] bg-white p-4">
+        {/* 6. Rincian Nominal */}
+        <section className="rounded-2xl border border-[#EAE2D6] bg-white p-4 shadow-xs">
           <div className="space-y-1.5 text-sm">
             <div className="flex justify-between text-[#6E5A4B]">
               <span>Subtotal</span>
-              <span className="font-semibold text-[#2A1810]">{formatRupiah(subtotal)}</span>
+              <span className="tabular font-semibold text-[#2A1810]">{formatRupiah(subtotal)}</span>
             </div>
             {diskon > 0 && (
               <div className="flex justify-between text-[#15803D]">
                 <span>Diskon ({appliedVoucher?.kode})</span>
-                <span className="font-bold">-{formatRupiah(diskon)}</span>
+                <span className="tabular font-bold">-{formatRupiah(diskon)}</span>
               </div>
             )}
             {metodeAmbil === "delivery" && (
               <div className="flex justify-between text-[#6E5A4B]">
                 <span>Ongkir ({selectedZone?.nama || "Antar"})</span>
-                <span className="font-semibold text-[#2A1810]">
-                  {selectedZone?.perlu_konfirmasi ? "Konfirmasi Dapur" : `+${formatRupiah(ongkir)}`}
+                <span className="tabular font-semibold text-[#2A1810]">
+                  {selectedZone?.perlu_konfirmasi
+                    ? "Konfirmasi Dapur"
+                    : `+${formatRupiah(ongkir)}`}
                 </span>
               </div>
             )}
-            <div className="mt-2 flex items-baseline justify-between border-t border-dashed border-[#E5D9C5] pt-2.5">
-              <span className="font-bold text-[#2A1810]">Total Bayar</span>
-              <span className="font-display text-xl font-bold text-[#15803D]">
-                {formatRupiah(grandTotal)}
-              </span>
-            </div>
           </div>
-
-          <button
-            type="submit"
-            disabled={submitting || cart.length === 0}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#C2410C] py-3.5 text-sm font-extrabold text-white shadow-md transition hover:bg-[#9A3412] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {submitting ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" /> Mengirim Pesanan…
-              </>
-            ) : (
-              <>
-                <Send className="h-4 w-4" /> Kirim Pesanan Sekarang
-              </>
-            )}
-          </button>
         </section>
       </form>
-    </Modal>
+    </TmSheet>
   );
 }

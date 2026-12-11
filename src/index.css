@@ -26,7 +26,6 @@
   }
 }
 
-/* Sembunyikan scrollbar di bar kategori horizontal tapi tetap bisa di-swipe */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -35,20 +34,877 @@
   scrollbar-width: none;
 }
 
-/* Animasi halus untuk sheet & toast */
-@keyframes fadeSlideUp {
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =====================================================================
+   TERAS MBUN — GPU-COMPOSITED MOTION SYSTEM (terinspirasi osistarpanone)
+   Semua animasi utama memakai transform + opacity saja (60-120fps mulus)
+   ===================================================================== */
+
+@keyframes tmViewIn {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translate3d(0, 12px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
-.animate-rise {
-  animation: fadeSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+@keyframes tmCardIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes tmPopBump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.24);
+  }
+  72% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes tmFloatGentle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes tmSkelSweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes tmLivePulseGreen {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2.5px rgba(34, 197, 94, 0.32);
+  }
+  50% {
+    box-shadow: 0 0 0 6.5px rgba(34, 197, 94, 0.08);
+  }
+}
+
+@keyframes tmLivePulseAmber {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.36);
+  }
+  50% {
+    box-shadow: 0 0 0 6.5px rgba(245, 158, 11, 0.1);
+  }
+}
+
+@keyframes tmLivePulseRed {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2.5px rgba(239, 68, 68, 0.34);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.08);
+  }
+}
+
+@keyframes tmGlideStretch {
+  0% {
+    transform: scale3d(1, 1, 1);
+  }
+  38% {
+    transform: scale3d(1.07, 0.92, 1);
+  }
+  78% {
+    transform: scale3d(0.98, 1.02, 1);
+  }
+  100% {
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+@keyframes tmToastIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes tmToastDrain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* Entrance utilities */
+.animate-rise,
+.tm-view-enter {
+  animation: tmViewIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tm-card-enter {
+  animation: tmCardIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(min(var(--tm-i, 0), 10) * 34ms);
+}
+
+.tm-pop-bump {
+  animation: tmPopBump 0.34s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.tm-float-gentle {
+  animation: tmFloatGentle 3.2s ease-in-out infinite;
+}
+
+/* Warm Skeleton Shimmer */
+.tm-skel {
+  background: linear-gradient(
+    90deg,
+    #efe6d8 22%,
+    #fffaf0 50%,
+    #efe6d8 78%
+  );
+  background-size: 220% 100%;
+  animation: tmSkelSweep 1.35s ease-in-out infinite;
+}
+
+/* Live Radar Pulse Dots */
+.tm-live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.tm-live-dot.is-green {
+  background: #22c55e;
+  animation: tmLivePulseGreen 1.65s ease-in-out infinite;
+}
+.tm-live-dot.is-amber {
+  background: #f59e0b;
+  animation: tmLivePulseAmber 1.65s ease-in-out infinite;
+}
+.tm-live-dot.is-red {
+  background: #ef4444;
+  animation: tmLivePulseRed 1.8s ease-in-out infinite;
+}
+
+/* Tactile Spring Interactions */
+.tm-press {
+  transition:
+    transform 0.16s cubic-bezier(0.34, 1.4, 0.64, 1),
+    box-shadow 0.16s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+.tm-press:hover:not(:disabled) {
+  transform: translate3d(0, -1.5px, 0);
+}
+.tm-press:active:not(:disabled) {
+  transform: translate3d(0, 1px, 0) scale(0.965);
+}
+
+.tm-card-lift {
+  transition:
+    transform 0.24s cubic-bezier(0.34, 1.4, 0.64, 1),
+    box-shadow 0.22s ease,
+    border-color 0.2s ease;
+}
+.tm-card-lift:hover {
+  transform: translate3d(0, -4px, 0);
+  box-shadow: 0 18px 34px rgba(20, 11, 6, 0.28);
+}
+.tm-card-lift:active {
+  transform: translate3d(0, -1px, 0) scale(0.985);
+}
+
+.tm-logo-tilt {
+  transform: rotate(-5deg);
+  transition: transform 0.24s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+.group:hover .tm-logo-tilt,
+.tm-logo-tilt:hover {
+  transform: rotate(0deg) scale(1.06);
+}
+
+/* Smooth Accordion (0fr -> 1fr) */
+.tm-accordion {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+.tm-accordion.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.tm-accordion > div {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* =====================================================================
+   HEADER CASCADE DROPDOWN MENU (rotate 90deg + stagger cascade)
+   ===================================================================== */
+.tm-more-btn {
+  transition:
+    transform 0.24s cubic-bezier(0.34, 1.35, 0.64, 1),
+    background-color 0.16s ease,
+    border-color 0.16s ease;
+}
+.tm-more-btn.active {
+  transform: rotate(90deg);
+}
+
+.tm-more-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 284px;
+  max-width: calc(100vw - 24px);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(34, 20, 12, 0.96);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #fff8ee;
+  box-shadow: 0 22px 48px rgba(10, 5, 2, 0.56);
+  overflow: hidden;
+  z-index: 95;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, -10px, 0) scale(0.95);
+  transform-origin: top right;
+  pointer-events: none;
+  will-change: opacity, transform;
+  transition:
+    opacity 0.16s ease-in,
+    transform 0.16s ease-in,
+    visibility 0s linear 0.16s;
+}
+.tm-more-menu::before {
+  content: "";
+  display: block;
+  height: 4px;
+  width: 100%;
+  background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 45%, #c2410c 100%);
+}
+.tm-more-menu.open {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0) scale(1);
+  pointer-events: auto;
+  transition:
+    opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s;
+}
+.tm-more-item {
+  opacity: 0;
+  transform: translate3d(0, -5px, 0);
+  transition:
+    opacity 0.18s ease,
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.14s ease;
+}
+.tm-more-menu.open .tm-more-item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.tm-more-menu.open .tm-more-item:hover {
+  transition-delay: 0s !important;
+}
+
+/* =====================================================================
+   GLIDING PILL TABS (GPU translate3d + elastic stretch)
+   ===================================================================== */
+.tm-glide-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+}
+.tm-glide-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transform: translate3d(0, 0, 0);
+  will-change: transform, width;
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1.2, 0.36, 1),
+    width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.16s ease;
+}
+.tm-glide-pill.is-instant {
+  transition: none !important;
+}
+.tm-glide-pill-body {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  transform-origin: center center;
+  will-change: transform;
+}
+.tm-glide-pill.is-gliding .tm-glide-pill-body {
+  animation: tmGlideStretch 0.36s cubic-bezier(0.22, 1.18, 0.36, 1);
+}
+
+/* =====================================================================
+   BOTTOM SHEET 60FPS DRAG-TO-DISMISS (.tm-sheet* — adaptasi OsisSheet)
+   ===================================================================== */
+.tm-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 112;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 18px 16px 0;
+  isolation: isolate;
+  pointer-events: none;
+  overflow: hidden;
+}
+.tm-sheet-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: rgba(20, 11, 6, 0.64);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+  transform: translateZ(0);
+  transition: opacity 0.24s ease;
+}
+.tm-sheet.open {
+  pointer-events: auto;
+}
+.tm-sheet.open > .tm-sheet-bg {
+  opacity: 1;
+  pointer-events: auto;
+}
+.tm-sheet.is-dragging > .tm-sheet-bg {
+  transition: none !important;
+}
+.tm-sheet-box {
+  position: relative;
+  z-index: 1;
+  width: min(640px, 100%);
+  max-height: min(91dvh, 860px);
+  display: flex;
+  flex-direction: column;
+  background: #faf7f2;
+  color: #2a1810;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-bottom: 0;
+  border-radius: 26px 26px 0 0;
+  box-shadow: 0 -16px 48px rgba(15, 8, 4, 0.42);
+  contain: layout style;
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translate3d(0, calc(100% + 24px), 0);
+  transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.tm-sheet-box::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 80px;
+  background: #ffffff;
+  pointer-events: none;
+}
+.tm-sheet-box.is-compact {
+  width: min(520px, 100%);
+}
+.tm-sheet-box.is-wide {
+  width: min(760px, 100%);
+}
+.tm-sheet.open .tm-sheet-box {
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tm-sheet.is-dragging .tm-sheet-box {
+  transition: none !important;
+  will-change: transform;
+}
+.tm-sheet-top {
+  flex-shrink: 0;
+  background: #ffffff;
+  border-radius: 25px 25px 0 0;
+  overflow: hidden;
+  border-bottom: 1px solid #eae2d6;
+}
+.tm-sheet-stripe {
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, #2a1810 0%, #c2410c 42%, #f59e0b 75%, #fbbf24 100%);
+  pointer-events: none;
+}
+.tm-sheet-drag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 8px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tm-sheet-drag:active,
+.tm-sheet.is-dragging .tm-sheet-drag {
+  cursor: grabbing;
+}
+.tm-sheet-pill {
+  width: 48px;
+  height: 5px;
+  border-radius: 999px;
+  margin-top: 9px;
+  background: rgba(42, 24, 16, 0.22);
+  transition:
+    width 0.18s cubic-bezier(0.34, 1.4, 0.64, 1),
+    background-color 0.16s ease;
+  pointer-events: none;
+}
+.tm-sheet-drag:hover .tm-sheet-pill {
+  width: 64px;
+  background: rgba(194, 65, 12, 0.45);
+}
+.tm-sheet.is-dragging .tm-sheet-pill {
+  width: 78px;
+  background: #c2410c;
+}
+.tm-sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 20px 14px;
+}
+.tm-sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: #faf7f2;
+}
+.tm-sheet-foot {
+  flex-shrink: 0;
+  background: #ffffff;
+  border-top: 1px solid #eae2d6;
+  padding: 12px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+}
+@media (max-width: 639px) {
+  .tm-sheet {
+    padding: 0;
+  }
+  .tm-sheet-box,
+  .tm-sheet-box.is-compact,
+  .tm-sheet-box.is-wide {
+    width: 100%;
+    max-height: 94dvh;
+    border-left: 0;
+    border-right: 0;
+  }
+  .tm-sheet-head {
+    padding: 4px 16px 12px;
+  }
+  .tm-sheet-foot {
+    padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* =====================================================================
+   2-PHASE UNIVERSAL POP MODAL (.tm-modal* — adaptasi OsisDetailDialog)
+   ===================================================================== */
+.tm-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 108;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 12px;
+  isolation: isolate;
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s linear 0.15s;
+}
+.tm-modal.open {
+  pointer-events: auto;
+  visibility: visible;
+  transition: visibility 0s;
+}
+.tm-modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: rgba(20, 11, 6, 0.64);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+  transition: opacity 0.13s ease-in;
+}
+.tm-modal.open .tm-modal-bg {
+  opacity: 1;
+  transition: opacity 0.15s ease-out;
+}
+.tm-modal-box {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-height: min(90dvh, 840px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: #faf7f2;
+  color: #2a1810;
+  box-shadow: 0 24px 60px rgba(15, 8, 4, 0.45);
+  opacity: 0;
+  transform: translate3d(0, 12px, 0) scale(0.95);
+  will-change: opacity, transform;
+  transition:
+    opacity 0.13s ease-in,
+    transform 0.13s ease-in;
+}
+.tm-modal-box::before {
+  content: "";
+  display: block;
+  flex-shrink: 0;
+  height: 4px;
+  width: 100%;
+  background: linear-gradient(90deg, #2a1810 0%, #c2410c 42%, #f59e0b 75%, #fbbf24 100%);
+}
+.tm-modal.open .tm-modal-box {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.16s cubic-bezier(0.2, 0.9, 0.3, 1),
+    transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+/* =====================================================================
+   SPOTLIGHT COMMAND SEARCH MODAL (.tm-spot-* — adaptasi OsisSearchBar)
+   ===================================================================== */
+.tm-spot-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 115;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(18px, 8vh, 82px) 14px 20px;
+  background: rgba(20, 11, 6, 0.56);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+.tm-spot-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.tm-spot-dialog {
+  width: 100%;
+  max-width: 580px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: #fffbf4;
+  color: #2a1810;
+  box-shadow: 0 28px 64px rgba(10, 5, 2, 0.5);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transform: translate3d(0, -12px, 0) scale(0.96);
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.16s ease;
+}
+.tm-spot-overlay.open .tm-spot-dialog {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+.tm-spot-dialog::before {
+  content: "";
+  display: block;
+  height: 4px;
+  width: 100%;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, #f59e0b 0%, #c2410c 55%, #2a1810 100%);
+}
+
+/* =====================================================================
+   MOBILE COMMAND DOCK — 100% GPU-COMPOSITED (adaptasi MobileBottomNav)
+   - Expanded (atas / scroll naik): ikon + label
+   - Compact (scroll turun): morph scale3d mulus + label fade + ikon turun tengah
+   - Gliding Pill + 60fps Hold-Scrub + 2D Edge Rubber-Band
+   ===================================================================== */
+.tm-dock-wrap,
+.tm-dock-wrap * {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+.tm-dock-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  z-index: 42;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+  pointer-events: none;
+  contain: layout style;
+}
+.tm-dock {
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  max-width: 396px;
+  height: 60px;
+  padding: 5px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(34, 20, 12, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 14px 34px rgba(10, 5, 2, 0.5),
+    0 0 0 1px rgba(245, 158, 11, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  touch-action: none;
+  transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  transform-origin: center bottom;
+  will-change: transform;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tm-dock.is-compact {
+  transform: translate3d(0, 5px, 0) scale3d(0.8, 0.82, 1);
+}
+.tm-dock.is-edge-tug {
+  transition: none !important;
+}
+.tm-dock-glider {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  width: 64px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  transition:
+    transform 0.36s cubic-bezier(0.22, 1.22, 0.36, 1),
+    opacity 0.18s ease;
+}
+.tm-dock-glider.is-scrubbing {
+  transition: none !important;
+}
+.tm-dock-glider-body {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+  transform: scale3d(1, 1, 1);
+  transform-origin: center center;
+  will-change: transform;
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1.34, 0.36, 1),
+    background 0.2s ease;
+}
+.tm-dock-glider.is-accent .tm-dock-glider-body {
+  background: linear-gradient(135deg, #ea580c, #c2410c);
+  box-shadow: 0 4px 14px rgba(194, 65, 12, 0.4);
+}
+.tm-dock-glider.is-gliding .tm-dock-glider-body {
+  animation: tmGlideStretch 0.36s cubic-bezier(0.22, 1.18, 0.36, 1);
+}
+.tm-dock-slot {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  font-family: inherit;
+  position: relative;
+  z-index: 2;
+  flex: 1 1 0%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 100%;
+  padding: 0 4px;
+  border-radius: 16px;
+  color: rgba(255, 248, 238, 0.72);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    color 0.16s ease,
+    transform 0.14s cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+.tm-dock:not(.is-scrub-mode) .tm-dock-slot:hover {
+  color: #ffffff;
+}
+.tm-dock:not(.is-scrub-mode) .tm-dock-slot:active {
+  transform: scale(0.93);
+}
+.tm-dock-ico {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  transition:
+    color 0.16s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tm-dock.is-compact .tm-dock-ico {
+  transform: translate3d(0, 6.5px, 0) scale3d(1.2, 1.16, 1);
+}
+.tm-dock-lbl {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.63rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  transition:
+    opacity 0.22s ease 0.05s,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.03s;
+}
+.tm-dock.is-compact .tm-dock-lbl {
+  opacity: 0;
+  transform: translate3d(0, 4px, 0) scale3d(0.84, 0.84, 1);
+  pointer-events: none;
+  transition:
+    opacity 0.14s ease 0s,
+    transform 0.18s ease 0s;
+}
+.tm-dock:not(.is-scrub-mode) .tm-dock-slot.is-active,
+.tm-dock.is-scrub-mode .tm-dock-slot.scrub-focus {
+  color: #2a1810;
+}
+.tm-dock:not(.is-scrub-mode) .tm-dock-slot.is-accent-slot.is-active,
+.tm-dock.is-scrub-mode .tm-dock-slot.is-accent-slot.scrub-focus {
+  color: #ffffff;
+}
+.tm-dock:not(.is-compact):not(.is-scrub-mode) .tm-dock-slot.is-active .tm-dock-ico,
+.tm-dock:not(.is-compact).is-scrub-mode .tm-dock-slot.scrub-focus .tm-dock-ico {
+  transform: translate3d(0, -1px, 0) scale3d(1.08, 1.08, 1);
+}
+.tm-dock.is-compact:not(.is-scrub-mode) .tm-dock-slot.is-active .tm-dock-ico,
+.tm-dock.is-compact.is-scrub-mode .tm-dock-slot.scrub-focus .tm-dock-ico {
+  transform: translate3d(0, 6.5px, 0) scale3d(1.26, 1.22, 1);
+}
+
+/* =====================================================================
+   TOAST WITH PROGRESS DRAIN
+   ===================================================================== */
+.tm-toast-item {
+  position: relative;
+  overflow: hidden;
+  animation: tmToastIn 0.24s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+.tm-toast-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: rgba(255, 255, 255, 0.55);
+  transform-origin: left center;
+  animation: tmToastDrain 3.3s linear forwards;
+}
+
+/* Hormati prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .tm-view-enter,
+  .tm-card-enter,
+  .tm-pop-bump,
+  .tm-float-gentle,
+  .tm-skel,
+  .tm-live-dot,
+  .tm-toast-item,
+  .tm-toast-bar {
+    animation: none !important;
+  }
+  .tm-sheet-bg,
+  .tm-sheet-box,
+  .tm-modal,
+  .tm-modal-bg,
+  .tm-modal-box,
+  .tm-spot-overlay,
+  .tm-spot-dialog,
+  .tm-dock,
+  .tm-dock-glider,
+  .tm-glide-pill,
+  .tm-more-menu,
+  .tm-more-item {
+    transition: none !important;
+  }
 }
 
 /* ===== Thermal Receipt 58mm Print Layout ===== */

@@ -42,15 +42,15 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-20 z-[100] flex flex-col items-center gap-2 px-4 sm:bottom-6"
+        className="pointer-events-none fixed inset-x-0 bottom-24 z-[125] flex flex-col items-center gap-2 px-4 sm:bottom-6"
       >
         {items.map((item) => {
           const styles =
             item.kind === "error"
-              ? "bg-red-700 text-white border-red-800"
+              ? "bg-[#991B1B]/95 text-white border-red-400/40"
               : item.kind === "info"
-                ? "bg-[#2A1810] text-[#FAF7F2] border-[#4A2E20]"
-                : "bg-[#15803D] text-white border-[#166534]";
+                ? "bg-[#24140C]/95 text-[#FFF8EE] border-[#F59E0B]/35"
+                : "bg-[#14532D]/95 text-white border-emerald-400/40";
           const Icon =
             item.kind === "error"
               ? AlertCircle
@@ -61,18 +61,19 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           return (
             <div
               key={item.id}
-              className={`animate-rise pointer-events-auto flex max-w-md items-center gap-2.5 rounded-full border px-4 py-2.5 text-sm font-semibold shadow-lg ${styles}`}
+              className={`tm-toast-item pointer-events-auto flex max-w-md items-center gap-2.5 rounded-2xl border px-4 py-2.5 text-sm font-bold shadow-[0_14px_34px_rgba(10,5,2,0.42)] backdrop-blur-md ${styles}`}
             >
               <Icon className="h-4 w-4 shrink-0" />
               <span className="leading-snug">{item.message}</span>
               <button
                 type="button"
                 onClick={() => dismiss(item.id)}
-                className="ml-1 rounded-full p-0.5 opacity-80 hover:opacity-100"
+                className="ml-1 rounded-full p-0.5 opacity-80 transition hover:bg-white/15 hover:opacity-100"
                 aria-label="Tutup notifikasi"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
+              <span className="tm-toast-bar" aria-hidden="true" />
             </div>
           );
         })}
