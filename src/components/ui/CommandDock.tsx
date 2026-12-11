@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ReceiptText, Search, ShoppingBag, UtensilsCrossed } from "lucide-react";
 
@@ -606,7 +607,9 @@ export function CommandDock({
     { key: "orders", label: "Pesanan", icon: ReceiptText, badge: savedOrderCount },
   ];
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <nav aria-label="Navigasi cepat" className="tm-dock-wrap no-print sm:hidden">
       <div ref={dockRef} className="tm-dock">
         <div ref={gliderRef} className="tm-dock-glider" aria-hidden="true">
@@ -644,6 +647,7 @@ export function CommandDock({
           );
         })}
       </div>
-    </nav>
+    </nav>,
+    document.body,
   );
 }

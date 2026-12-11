@@ -12,7 +12,7 @@ interface GlidingTabsProps<T extends string> {
   items: Array<GlidingTabItem<T>>;
   value: T;
   onChange: (next: T) => void;
-  variant?: "glass" | "light";
+  variant?: "glass" | "light" | "bare";
   className?: string;
 }
 
@@ -90,7 +90,8 @@ export function GlidingTabs<T extends string>({
     };
   }, [syncPill]);
 
-  const isGlass = variant === "glass";
+  const isGlass = variant === "glass" || variant === "bare";
+  const isBare = variant === "bare";
 
   return (
     <div className={`no-scrollbar overflow-x-auto ${className}`}>
@@ -98,9 +99,11 @@ export function GlidingTabs<T extends string>({
         ref={trackRef}
         role="tablist"
         className={`tm-glide-track ${
-          isGlass
-            ? "border border-white/15 bg-[#1D1009]/65 backdrop-blur-md"
-            : "border border-[#E5D9C5] bg-[#F3ECE0]/90 shadow-xs"
+          isBare
+            ? "is-bare"
+            : isGlass
+              ? "border border-white/15 bg-[#1D1009]/65 backdrop-blur-md"
+              : "border border-[#E5D9C5] bg-[#F3ECE0]/90 shadow-xs"
         }`}
       >
         <div ref={pillRef} className="tm-glide-pill" aria-hidden="true">

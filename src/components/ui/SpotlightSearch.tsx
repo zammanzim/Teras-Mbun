@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Check,
+  CupSoda,
   Flame,
   RotateCcw,
   Search,
@@ -38,7 +39,7 @@ interface SpotlightSearchProps {
 }
 
 /**
- * Spotlight Command Search & Filter (adaptasi OsisSearchBar):
+ * Spotlight Command Search & Filter (Smoked Espresso Glass — adaptasi OsisSearchBar):
  * - Terbuka dengan klik pill Cari / tombol dock / Ctrl+K (⌘K)
  * - Animasi 2-fase smooth + pencarian real-time + chip filter cepat + hasil klik langsung
  */
@@ -87,7 +88,6 @@ export function SpotlightSearch({
     };
   }, [rendered, open]);
 
-  // Shortcut Ctrl+K / Cmd+K & Escape
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -159,8 +159,8 @@ export function SpotlightSearch({
     >
       <div ref={dialogRef} className="tm-spot-dialog">
         {/* Bar Input Spotlight */}
-        <div className="flex items-center gap-3 bg-white px-4 py-3.5">
-          <Search className="h-5 w-5 shrink-0 text-[#C2410C]" />
+        <div className="flex items-center gap-3 bg-[#22130B] px-4 py-3.5">
+          <Search className="h-5 w-5 shrink-0 text-[#FBBF24]" />
           <input
             ref={inputRef}
             type="text"
@@ -174,7 +174,7 @@ export function SpotlightSearch({
             }}
             placeholder="Cari Mie Jebew, Seblak, Es Teh, cireng…"
             autoComplete="off"
-            className="min-w-0 flex-1 bg-transparent text-base font-bold text-[#2A1810] outline-none placeholder:font-medium placeholder:text-[#9C8876]"
+            className="min-w-0 flex-1 bg-transparent text-base font-bold text-[#FFF8EE] outline-none placeholder:font-medium placeholder:text-[#E7D8C9]/45"
           />
           {query && (
             <button
@@ -183,7 +183,7 @@ export function SpotlightSearch({
                 onQueryChange("");
                 inputRef.current?.focus();
               }}
-              className="tm-press flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F3ECE0] text-[#6E5A4B] hover:bg-[#F59E0B] hover:text-[#2A1810]"
+              className="tm-press flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/12 text-[#FFF8EE] hover:bg-[#F59E0B] hover:text-[#2A1810]"
               aria-label="Hapus kata kunci"
             >
               <X className="h-3.5 w-3.5" />
@@ -192,7 +192,7 @@ export function SpotlightSearch({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="tm-press flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#EAE2D6] bg-[#FAF7F2] text-[#6E5A4B] hover:bg-[#2A1810] hover:text-white"
+            className="tm-press flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/14 bg-white/8 text-[#FFF8EE] hover:bg-[#C2410C]"
             aria-label="Tutup"
           >
             <X className="h-4 w-4" />
@@ -200,16 +200,16 @@ export function SpotlightSearch({
         </div>
 
         {/* Filter Chips */}
-        <div className="space-y-3 border-t border-dashed border-[#E6DAC8] bg-[#FAF7F2] px-4 py-3.5">
+        <div className="space-y-3 border-t border-dashed border-white/12 bg-[#160C07] px-4 py-3.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#8A7460]">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#FDE68A]/70">
               Filter Cepat
             </span>
             {(activeFilterCount > 0 || query.trim()) && (
               <button
                 type="button"
                 onClick={handleReset}
-                className="tm-press inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#C2410C] shadow-xs ring-1 ring-[#EAE2D6] hover:bg-[#FEF3C7]"
+                className="tm-press inline-flex items-center gap-1 rounded-lg border border-red-400/30 bg-red-500/18 px-2.5 py-1 text-[11px] font-bold text-red-200 hover:bg-red-500/30"
               >
                 <RotateCcw className="h-3 w-3" /> Reset
               </button>
@@ -220,10 +220,10 @@ export function SpotlightSearch({
             <button
               type="button"
               onClick={() => onCatChange("semua")}
-              className={`tm-press rounded-xl px-3 py-1.5 text-xs font-bold ${
+              className={`tm-press rounded-xl px-3 py-1.5 text-xs font-extrabold ${
                 activeCat === "semua"
-                  ? "bg-[#2A1810] text-[#FBBF24] shadow-xs"
-                  : "border border-[#E5D9C5] bg-white text-[#6E5A4B] hover:border-[#D97706]"
+                  ? "bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] text-[#2A1810] shadow-xs"
+                  : "border border-white/12 bg-white/[0.06] text-[#E7D8C9] hover:border-[#F59E0B]/50"
               }`}
             >
               Semua Kategori
@@ -233,10 +233,10 @@ export function SpotlightSearch({
                 key={cat}
                 type="button"
                 onClick={() => onCatChange(cat)}
-                className={`tm-press rounded-xl px-3 py-1.5 text-xs font-bold ${
+                className={`tm-press rounded-xl px-3 py-1.5 text-xs font-extrabold ${
                   activeCat === cat
-                    ? "bg-[#2A1810] text-[#FBBF24] shadow-xs"
-                    : "border border-[#E5D9C5] bg-white text-[#6E5A4B] hover:border-[#D97706]"
+                    ? "bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] text-[#2A1810] shadow-xs"
+                    : "border border-white/12 bg-white/[0.06] text-[#E7D8C9] hover:border-[#F59E0B]/50"
                 }`}
               >
                 {formatCategoryLabel(cat)}
@@ -248,10 +248,10 @@ export function SpotlightSearch({
             <button
               type="button"
               onClick={() => onFiltersChange({ ...filters, onlySpicy: !filters.onlySpicy })}
-              className={`tm-press inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold ${
+              className={`tm-press inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold ${
                 filters.onlySpicy
-                  ? "bg-[#C2410C] text-white shadow-xs"
-                  : "border border-[#E5D9C5] bg-white text-[#6E5A4B] hover:border-[#C2410C]"
+                  ? "bg-[#EA580C] text-white shadow-xs"
+                  : "border border-white/12 bg-white/[0.06] text-[#E7D8C9] hover:border-[#EA580C]"
               }`}
             >
               <Flame className="h-3.5 w-3.5" /> Bisa Pedas
@@ -259,10 +259,10 @@ export function SpotlightSearch({
             <button
               type="button"
               onClick={() => onFiltersChange({ ...filters, onlyPromo: !filters.onlyPromo })}
-              className={`tm-press inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold ${
+              className={`tm-press inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold ${
                 filters.onlyPromo
                   ? "bg-[#D97706] text-white shadow-xs"
-                  : "border border-[#E5D9C5] bg-white text-[#6E5A4B] hover:border-[#D97706]"
+                  : "border border-white/12 bg-white/[0.06] text-[#E7D8C9] hover:border-[#D97706]"
               }`}
             >
               <Sparkles className="h-3.5 w-3.5" /> Promo
@@ -270,10 +270,10 @@ export function SpotlightSearch({
             <button
               type="button"
               onClick={() => onFiltersChange({ ...filters, onlyAvailable: !filters.onlyAvailable })}
-              className={`tm-press inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold ${
+              className={`tm-press inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold ${
                 filters.onlyAvailable
                   ? "bg-[#15803D] text-white shadow-xs"
-                  : "border border-[#E5D9C5] bg-white text-[#6E5A4B] hover:border-[#15803D]"
+                  : "border border-white/12 bg-white/[0.06] text-[#E7D8C9] hover:border-[#15803D]"
               }`}
             >
               <Check className="h-3.5 w-3.5" /> Hanya Tersedia
@@ -282,9 +282,9 @@ export function SpotlightSearch({
         </div>
 
         {/* Preview Hasil Langsung */}
-        <div className="max-h-[38vh] overflow-y-auto border-t border-[#EAE2D6] bg-white p-3">
+        <div className="max-h-[38vh] overflow-y-auto border-t border-white/10 bg-[#1A0F09] p-3">
           {quickMatches.length === 0 ? (
-            <div className="py-6 text-center text-xs font-semibold text-[#8A7460]">
+            <div className="py-6 text-center text-xs font-semibold text-[#E7D8C9]/60">
               Tidak ada menu yang cocok dengan filter ini.
             </div>
           ) : (
@@ -292,6 +292,7 @@ export function SpotlightSearch({
               {quickMatches.map((m) => {
                 const src = mediaUrl(m.media_id);
                 const soldOut = !m.tersedia || (m.stok != null && m.stok <= 0);
+                const isDrink = (m.kategori || "").toLowerCase().includes("minum");
                 return (
                   <button
                     key={m.id}
@@ -301,26 +302,30 @@ export function SpotlightSearch({
                       onOpenChange(false);
                       onPickMenu(m);
                     }}
-                    className="tm-press flex w-full items-center gap-3 rounded-2xl border border-transparent p-2 text-left transition hover:border-[#F59E0B]/40 hover:bg-[#FAF7F2] disabled:opacity-50"
+                    className="tm-press flex w-full items-center gap-3 rounded-2xl border border-transparent p-2 text-left transition hover:border-[#F59E0B]/40 hover:bg-white/[0.06] disabled:opacity-45"
                   >
-                    <div className="h-11 w-14 shrink-0 overflow-hidden rounded-xl bg-[#F3ECE0]">
+                    <div className="h-11 w-14 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#2B180E]">
                       {src ? (
                         <img src={src} alt={m.nama} className="h-full w-full object-cover" />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-[#B09B86]">
-                          <UtensilsCrossed className="h-4 w-4" />
+                        <div className="flex h-full w-full items-center justify-center text-[#FBBF24]/75">
+                          {isDrink ? (
+                            <CupSoda className="h-4 w-4" />
+                          ) : (
+                            <UtensilsCrossed className="h-4 w-4" />
+                          )}
                         </div>
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-[#2A1810]">{m.nama}</p>
-                      <p className="truncate text-[11px] text-[#8A7460]">
+                      <p className="truncate text-sm font-bold text-[#FFF8EE]">{m.nama}</p>
+                      <p className="truncate text-[11px] text-[#E7D8C9]/65">
                         {formatCategoryLabel(m.kategori)}
                         {m.bisa_pedas ? " · Level Pedas" : ""}
                         {soldOut ? " · Habis" : ""}
                       </p>
                     </div>
-                    <span className="shrink-0 text-xs font-extrabold text-[#15803D]">
+                    <span className="tabular shrink-0 text-xs font-extrabold text-[#FBBF24]">
                       {formatRupiah(m.harga)}
                     </span>
                   </button>
@@ -331,14 +336,14 @@ export function SpotlightSearch({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between gap-2 border-t border-[#EAE2D6] bg-[#FAF7F2] px-4 py-2.5">
-          <span className="text-[11px] font-semibold text-[#8A7460]">
-            Ketik untuk saring katalog otomatis · Tekan Esc untuk tutup
+        <div className="flex items-center justify-between gap-2 border-t border-white/10 bg-[#140B06] px-4 py-2.5">
+          <span className="text-[11px] font-semibold text-[#E7D8C9]/60">
+            Ketik untuk saring katalog · Esc untuk tutup
           </span>
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="tm-press inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] px-3.5 py-1.5 text-xs font-extrabold text-[#2A1810] shadow-xs"
+            className="tm-press inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] px-3.5 py-1.5 text-xs font-black text-[#2A1810] shadow-xs"
           >
             <Check className="h-3.5 w-3.5" /> Lihat Hasil
           </button>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowDown,
@@ -612,51 +613,58 @@ export function StorefrontPage() {
           </section>
         )}
 
-        {/* ===== STICKY GLIDING CATEGORY BAR + QUICK FILTERS ===== */}
-        <div
-          id="katalog-menu"
-          className="sticky top-[57px] z-20 -mx-4 mt-4 scroll-mt-16 border-y border-white/12 bg-[#22120B]/80 px-4 py-3 backdrop-blur-lg sm:mx-0 sm:rounded-2xl sm:border"
-        >
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        {/* ===== STICKY FILTER BAR TUNGGAL (tanpa kotak-dalam-kotak, 1 baris ramping) ===== */}
+        <div id="katalog-menu" className="sticky top-[62px] z-20 mt-5 scroll-mt-16">
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-white/15 bg-[#1A0F09]/84 p-1.5 shadow-[0_12px_32px_rgba(8,3,1,0.48),inset_0_1px_0_rgba(255,248,238,0.1)] backdrop-blur-xl">
             <GlidingTabs
               items={categoryTabs}
               value={activeCat}
               onChange={(next) => setActiveCat(next)}
-              variant="glass"
+              variant="bare"
+              className="shrink-0"
             />
 
-            <div className="flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="mx-1 h-5 w-px shrink-0 bg-white/15"
+            />
+
+            <div className="flex shrink-0 items-center gap-1.5 pr-0.5 sm:ml-auto">
               <button
                 type="button"
                 onClick={() => setFilters((f) => ({ ...f, onlySpicy: !f.onlySpicy }))}
-                className={`tm-press inline-flex items-center gap-1 rounded-xl border px-2.5 py-2 text-[11px] font-extrabold ${
+                className={`tm-press inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-extrabold ${
                   filters.onlySpicy
-                    ? "border-[#EA580C] bg-[#C2410C] text-white shadow-xs"
-                    : "border-white/15 bg-white/10 text-[#FFF8EE]/85 hover:bg-white/18"
+                    ? "bg-gradient-to-r from-[#C2410C] to-[#EA580C] text-white shadow-[0_4px_14px_rgba(234,88,12,0.4)]"
+                    : "bg-white/[0.06] text-[#FFF8EE]/80 hover:bg-white/14 hover:text-white"
                 }`}
               >
-                <Flame className="h-3.5 w-3.5" /> Pedas
+                <Flame className="h-3.5 w-3.5" />
+                <span>Pedas</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setFilters((f) => ({ ...f, onlyPromo: !f.onlyPromo }))}
-                className={`tm-press inline-flex items-center gap-1 rounded-xl border px-2.5 py-2 text-[11px] font-extrabold ${
+                className={`tm-press inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-extrabold ${
                   filters.onlyPromo
-                    ? "border-[#FBBF24] bg-[#D97706] text-white shadow-xs"
-                    : "border-white/15 bg-white/10 text-[#FFF8EE]/85 hover:bg-white/18"
+                    ? "bg-gradient-to-r from-[#D97706] to-[#F59E0B] text-[#2A1810] shadow-[0_4px_14px_rgba(245,158,11,0.38)]"
+                    : "bg-white/[0.06] text-[#FFF8EE]/80 hover:bg-white/14 hover:text-white"
                 }`}
               >
-                <Sparkles className="h-3.5 w-3.5" /> Promo
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Promo</span>
               </button>
 
               {hasActiveSearchOrFilter && (
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="tm-press inline-flex items-center gap-1 rounded-xl border border-red-400/35 bg-red-500/20 px-2.5 py-2 text-[11px] font-extrabold text-red-100 hover:bg-red-500/35"
+                  title="Reset filter"
+                  className="tm-press inline-flex h-[34px] shrink-0 items-center gap-1 rounded-xl bg-red-500/22 px-2.5 text-xs font-extrabold text-red-100 hover:bg-red-500/38"
                 >
-                  <X className="h-3.5 w-3.5" /> Reset
+                  <X className="h-3.5 w-3.5" />
+                  <span>Reset</span>
                 </button>
               )}
             </div>
@@ -1001,76 +1009,80 @@ export function StorefrontPage() {
         </footer>
       </main>
 
-      {/* ===== FLOATING CHECKOUT STRIP MOBILE (di atas CommandDock saat keranjang terisi) ===== */}
-      {totalItems > 0 && (
-        <div className="animate-rise fixed inset-x-3 bottom-[82px] z-35 sm:hidden">
-          <button
-            type="button"
-            disabled={!canOrder}
-            onClick={() => setCheckoutOpen(true)}
-            className="tm-press flex w-full items-center justify-between gap-3 rounded-2xl border border-[#FBBF24]/45 bg-gradient-to-r from-[#C2410C] to-[#EA580C] px-4 py-3 text-white shadow-[0_14px_32px_rgba(15,6,2,0.5)] disabled:opacity-50"
-          >
-            <span className="flex items-center gap-2.5">
-              <span
-                key={`mob-cnt-${totalItems}`}
-                className="tm-pop-bump tabular flex h-7 min-w-7 items-center justify-center rounded-xl bg-white/20 px-1.5 text-xs font-black"
+      {/* ===== FLOATING CHECKOUT STRIP MOBILE & DESKTOP CART PILL (Portal ke body agar selalu fixed 100%) ===== */}
+      {totalItems > 0 &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <>
+            <div className="animate-rise no-print fixed inset-x-3 bottom-[82px] z-35 sm:hidden">
+              <button
+                type="button"
+                disabled={!canOrder}
+                onClick={() => setCheckoutOpen(true)}
+                className="tm-press flex w-full items-center justify-between gap-3 rounded-2xl border border-[#FBBF24]/45 bg-gradient-to-r from-[#C2410C] to-[#EA580C] px-4 py-3 text-white shadow-[0_14px_32px_rgba(15,6,2,0.5)] disabled:opacity-50"
               >
-                {totalItems}
-              </span>
-              <span className="text-left leading-tight">
-                <span className="block text-[10px] font-bold text-orange-100">Total Keranjang</span>
-                <span className="tabular font-display block text-base font-bold">
-                  {formatRupiah(totalCartPrice)}
+                <span className="flex items-center gap-2.5">
+                  <span
+                    key={`mob-cnt-${totalItems}`}
+                    className="tm-pop-bump tabular flex h-7 min-w-7 items-center justify-center rounded-xl bg-white/20 px-1.5 text-xs font-black"
+                  >
+                    {totalItems}
+                  </span>
+                  <span className="text-left leading-tight">
+                    <span className="block text-[10px] font-bold text-orange-100">
+                      Total Keranjang
+                    </span>
+                    <span className="tabular font-display block text-base font-bold">
+                      {formatRupiah(totalCartPrice)}
+                    </span>
+                  </span>
                 </span>
-              </span>
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-xl bg-white px-3 py-1.5 text-xs font-black text-[#C2410C]">
-              Checkout <ArrowRight className="h-3.5 w-3.5" />
-            </span>
-          </button>
-        </div>
-      )}
+                <span className="inline-flex items-center gap-1 rounded-xl bg-white px-3 py-1.5 text-xs font-black text-[#C2410C]">
+                  Checkout <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </button>
+            </div>
 
-      {/* ===== FLOATING DESKTOP CART PILL ===== */}
-      {totalItems > 0 && (
-        <div className="animate-rise pointer-events-none fixed inset-x-0 bottom-5 z-30 hidden justify-center px-4 sm:flex">
-          <div className="pointer-events-auto flex w-full max-w-xl items-center justify-between gap-4 rounded-2xl border border-white/20 bg-[#22120B]/92 p-2.5 pl-4 text-[#FFF8EE] shadow-[0_18px_44px_rgba(10,5,2,0.52)] backdrop-blur-lg">
-            <button
-              type="button"
-              onClick={() => setCheckoutOpen(true)}
-              className="flex min-w-0 items-center gap-3 text-left"
-            >
-              <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F59E0B]/20 text-[#FBBF24]">
-                <ShoppingBag className="h-5 w-5" />
-                <span
-                  key={`desk-cnt-${totalItems}`}
-                  className="tm-pop-bump tabular absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#C2410C] px-1 text-[10px] font-black text-white ring-2 ring-[#22120B]"
+            <div className="animate-rise no-print pointer-events-none fixed inset-x-0 bottom-5 z-30 hidden justify-center px-4 sm:flex">
+              <div className="pointer-events-auto flex w-full max-w-xl items-center justify-between gap-4 rounded-2xl border border-white/20 bg-[#22120B]/92 p-2.5 pl-4 text-[#FFF8EE] shadow-[0_18px_44px_rgba(10,5,2,0.52)] backdrop-blur-lg">
+                <button
+                  type="button"
+                  onClick={() => setCheckoutOpen(true)}
+                  className="flex min-w-0 items-center gap-3 text-left"
                 >
-                  {totalItems}
-                </span>
-              </span>
-              <div className="min-w-0">
-                <span className="block text-[11px] font-semibold text-[#FDE68A]/80">
-                  {totalItems} item di keranjang
-                </span>
-                <span className="tabular font-display block text-lg font-bold text-[#FFF8EE]">
-                  {formatRupiah(totalCartPrice)}
-                </span>
-              </div>
-            </button>
+                  <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F59E0B]/20 text-[#FBBF24]">
+                    <ShoppingBag className="h-5 w-5" />
+                    <span
+                      key={`desk-cnt-${totalItems}`}
+                      className="tm-pop-bump tabular absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#C2410C] px-1 text-[10px] font-black text-white ring-2 ring-[#22120B]"
+                    >
+                      {totalItems}
+                    </span>
+                  </span>
+                  <div className="min-w-0">
+                    <span className="block text-[11px] font-semibold text-[#FDE68A]/80">
+                      {totalItems} item di keranjang
+                    </span>
+                    <span className="tabular font-display block text-lg font-bold text-[#FFF8EE]">
+                      {formatRupiah(totalCartPrice)}
+                    </span>
+                  </div>
+                </button>
 
-            <button
-              type="button"
-              disabled={!canOrder}
-              onClick={() => setCheckoutOpen(true)}
-              className="tm-press inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] px-6 py-3 text-sm font-black text-[#2A1810] shadow-md disabled:opacity-45"
-            >
-              <span>Checkout</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      )}
+                <button
+                  type="button"
+                  disabled={!canOrder}
+                  onClick={() => setCheckoutOpen(true)}
+                  className="tm-press inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] px-6 py-3 text-sm font-black text-[#2A1810] shadow-md disabled:opacity-45"
+                >
+                  <span>Checkout</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </>,
+          document.body,
+        )}
 
       {/* ===== MOBILE FLOATING COMMAND DOCK (60fps scroll-morph + hold-scrub) ===== */}
       <CommandDock

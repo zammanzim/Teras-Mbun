@@ -164,14 +164,15 @@
   }
 }
 
-/* Entrance utilities */
+/* Entrance utilities — WAJIB `backwards` (bukan `both`/`forwards`) agar `transform`
+   dilepas selesai animasi dan tidak pernah menjebak `position: fixed` di dalamnya! */
 .animate-rise,
 .tm-view-enter {
-  animation: tmViewIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tmViewIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .tm-card-enter {
-  animation: tmCardIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tmCardIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   animation-delay: calc(min(var(--tm-i, 0), 10) * 34ms);
 }
 
@@ -381,9 +382,13 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   padding: 4px;
   border-radius: 16px;
+}
+.tm-glide-track.is-bare {
+  padding: 0;
+  border-radius: 12px;
 }
 .tm-glide-pill {
   position: absolute;
@@ -399,6 +404,10 @@
     transform 0.34s cubic-bezier(0.22, 1.2, 0.36, 1),
     width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.16s ease;
+}
+.tm-glide-track.is-bare .tm-glide-pill {
+  top: 0;
+  bottom: 0;
 }
 .tm-glide-pill.is-instant {
   transition: none !important;
@@ -724,10 +733,12 @@
   width: 100%;
   max-width: 580px;
   border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  background: #fffbf4;
-  color: #2a1810;
-  box-shadow: 0 28px 64px rgba(10, 5, 2, 0.5);
+  border: 1px solid rgba(255, 248, 238, 0.16);
+  background: #1a0f09;
+  color: #fff8ee;
+  box-shadow:
+    0 28px 64px rgba(5, 2, 0, 0.68),
+    inset 0 1px 0 rgba(255, 248, 238, 0.1);
   overflow: hidden;
   display: flex;
   flex-direction: column;
