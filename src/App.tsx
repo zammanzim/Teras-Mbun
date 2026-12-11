@@ -13,23 +13,25 @@ export function App() {
   return (
     <ToastProvider>
       <GlobalBackground />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<StorefrontPage />} />
-          {/* Redirect URL lama v1 agar link pelanggan lama tidak pernah 404 */}
-          <Route path="/pesen" element={<Navigate to="/" replace />} />
-          <Route path="/pesenan-aku" element={<Navigate to="/pesanan" replace />} />
+      <div className="relative z-10 min-h-dvh">
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<StorefrontPage />} />
+            {/* Redirect URL lama v1 agar link pelanggan lama tidak pernah 404 */}
+            <Route path="/pesen" element={<Navigate to="/" replace />} />
+            <Route path="/pesenan-aku" element={<Navigate to="/pesanan" replace />} />
 
-          <Route path="/pesanan" element={<MyOrdersPage />} />
-          <Route path="/pesanan/:token" element={<MyOrdersPage />} />
+            <Route path="/pesanan" element={<MyOrdersPage />} />
+            <Route path="/pesanan/:token" element={<MyOrdersPage />} />
 
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/staff-daftar" element={<StaffRegisterPage />} />
-          <Route path="/dapur" element={<KitchenPage />} />
-          <Route path="/admin" element={<AdminPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </BrowserRouter>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/staff-daftar" element={<StaffRegisterPage />} />
+            <Route path="/dapur" element={<KitchenPage />} />
+            <Route path="/admin" element={<AdminPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </div>
       <PwaUpdatePrompt />
     </ToastProvider>
   );

@@ -57,7 +57,7 @@ export function GlobalBackground() {
   }, []);
 
   const gradient =
-    "linear-gradient(165deg, rgba(42, 24, 16, 0.82) 0%, rgba(74, 47, 30, 0.62) 48%, rgba(240, 169, 46, 0.32) 100%)";
+    "linear-gradient(165deg, rgba(42, 24, 16, 0.72) 0%, rgba(74, 47, 30, 0.48) 48%, rgba(240, 169, 46, 0.26) 100%)";
 
   const backgroundImage = mediaId
     ? `${gradient}, url("/api/media/${mediaId}")`
@@ -66,7 +66,7 @@ export function GlobalBackground() {
   return (
     <div
       aria-hidden="true"
-      className="no-print pointer-events-none fixed inset-0 -z-10 bg-[#3a2416] bg-cover bg-center bg-no-repeat"
+      className="no-print pointer-events-none fixed inset-0 z-0 bg-[#3a2416] bg-cover bg-center bg-no-repeat"
       style={{ backgroundImage }}
     />
   );
