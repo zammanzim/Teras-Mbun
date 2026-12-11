@@ -11,6 +11,9 @@ export interface TmSheetProps {
   icon?: LucideIcon;
   badge?: string | null;
   size?: "compact" | "default" | "wide";
+  theme?: "light" | "dark";
+  /** Mode full-bleed hero: handle drag & tombol tutup melayang di atas foto full-width */
+  heroMode?: boolean;
   footer?: React.ReactNode;
   children: React.ReactNode;
 }
@@ -19,8 +22,7 @@ export interface TmSheetProps {
  * Bottom Sheet 60fps (adaptasi fisika OsisSheet):
  * - Slide-up GPU-composited 0.34s masuk / 0.25s keluar + snapshot konten agar tidak kosong saat menutup
  * - Handle pil atas bisa ditahan & ditarik (rubber-band ke atas, 1:1 + velocity dismiss ke bawah)
- * - Touch swipe-down & trackpad/wheel overscroll di puncak otomatis menutup sheet
- * - Tombol Back HP & Escape menutup sheet dengan rapi
+ * - Mendukung theme="dark" (smoked espresso) dan heroMode (foto full-width mentok ke sudut atas)
  */
 export function TmSheet({
   open,
@@ -30,6 +32,8 @@ export function TmSheet({
   icon: Icon,
   badge,
   size = "default",
+  theme = "light",
+  heroMode = false,
   footer,
   children,
 }: TmSheetProps) {
@@ -42,13 +46,12 @@ export function TmSheet({
   const bodyRef = useRef<HTMLDivElement>(null);
   const downBackdropRef = useRef(false);
 
-  // Simpan snapshot konten terakhir saat open=true agar animasi slide-down tetap utuh
-  const snapRef = useRef({ title, subtitle, icon: Icon, badge, footer, children });
+  const snapRef = useRef({ title, subtitle, icon: Icon, badge, footer, children, theme, heroMode });
   if (open) {
-    snapRef.current = { title, subtitle, icon: Icon, badge, footer, children };
+    snapRef.current = { title, subtitle, icon: Icon, badge, footer, children, theme, heroMode };
   }
   const view = open
-    ? { title, subtitle, icon: Icon, badge, footer, children }
+    ? { title, subtitle, icon: Icon, badge, footer, children, theme, heroMode }
     : snapRef.current;
 
   useEffect(() => {
@@ -101,7 +104,6 @@ export function TmSheet({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  // Drag pil 60fps (tarik atas = rubber-band lembut; tarik bawah / flick = tutup)
   const handleDragPointerDown = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (e.button > 0) return;
@@ -115,7 +117,7 @@ export function TmSheet({
       try {
         dragEl.setPointerCapture(e.pointerId);
       } catch {
-        // Abaikan jika browser menolak capture
+        // ignore
       }
 
       const pid = e.pointerId;
@@ -189,7 +191,7 @@ export function TmSheet({
     [onClose],
   );
 
-  // Touch swipe-down & wheel overscroll di puncak body untuk menutup sheet
+  // Touch swipe-down di puncak body untuk menutup sheet
   useEffect(() => {
     if (!rendered || !open) return;
     const body = bodyRef.current;
@@ -318,6 +320,7 @@ export function TmSheet({
   if (!rendered) return null;
 
   const ViewIcon = view.icon;
+  const isDark = view.theme === "dark";
   const sizeClass = size === "wide" ? "is-wide" : size === "compact" ? "is-compact" : "";
 
   return createPortal(
@@ -331,7 +334,10 @@ export function TmSheet({
         downBackdropRef.current = e.target === sheetRef.current || e.target === bgRef.current;
       }}
       onClick={(e) => {
-        if (downBackdropRef.current && (e.target === sheetRef.current || e.target === bgRef.current)) {
+        if (
+          downBackdropRef.current &&
+          (e.target === sheetRef.current || e.target === bgRef.current)
+        ) {
           onClose();
         }
         downBackdropRef.current = false;
@@ -339,53 +345,97 @@ export function TmSheet({
     >
       <div ref={bgRef} className="tm-sheet-bg" aria-hidden="true" />
 
-      <div ref={boxRef} className={`tm-sheet-box ${sizeClass}`}>
-        <div className="tm-sheet-top">
-          <div
-            className="tm-sheet-drag"
-            title="Tahan & geser ke bawah untuk menutup"
-            onPointerDown={handleDragPointerDown}
-          >
-            <div className="tm-sheet-stripe" aria-hidden="true" />
-            <span className="tm-sheet-pill" aria-hidden="true" />
-          </div>
+      <div
+        ref={boxRef}
+        className={`tm-sheet-box ${sizeClass} ${isDark ? "is-dark" : ""} ${view.heroMode ? "has-hero overflow-hidden" : ""}`}
+      >
+        {view.heroMode ? (
+          <>
+            {/* Handle drag & tombol close melayang di atas foto full-width */}
+            <div
+              className="tm-sheet-drag is-floating"
+              title="Tahan & geser ke bawah untuk menutup"
+              onPointerDown={handleDragPointerDown}
+            >
+              <span className="tm-sheet-pill" aria-hidden="true" />
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Tutup"
+              className="tm-press absolute right-3.5 top-3.5 z-30 flex h-9 w-9 items-center justify-center rounded-full border border-white/22 bg-black/55 text-[#FFF8EE] shadow-lg backdrop-blur-md hover:bg-[#C2410C]"
+            >
+              <X className="h-4 w-4" strokeWidth={2.5} />
+            </button>
+          </>
+        ) : (
+          <div className="tm-sheet-top">
+            <div
+              className="tm-sheet-drag"
+              title="Tahan & geser ke bawah untuk menutup"
+              onPointerDown={handleDragPointerDown}
+            >
+              <div className="tm-sheet-stripe" aria-hidden="true" />
+              <span className="tm-sheet-pill" aria-hidden="true" />
+            </div>
 
-          {view.title && (
-            <div className="tm-sheet-head">
-              <div className="flex min-w-0 flex-1 items-center gap-3">
-                {ViewIcon && (
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#F59E0B] to-[#D97706] text-[#2A1810] shadow-xs">
-                    <ViewIcon className="h-5 w-5" />
-                  </span>
-                )}
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-display text-lg font-bold leading-snug text-[#2A1810]">
-                      {view.title}
-                    </h2>
-                    {view.badge && (
-                      <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#92400E]">
-                        {view.badge}
-                      </span>
+            {view.title && (
+              <div className="tm-sheet-head">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  {ViewIcon && (
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FBBF24] to-[#D97706] text-[#2A1810] shadow-xs">
+                      <ViewIcon className="h-5 w-5" />
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2
+                        className={`font-display text-lg font-bold leading-snug ${
+                          isDark ? "text-[#FFF8EE]" : "text-[#2A1810]"
+                        }`}
+                      >
+                        {view.title}
+                      </h2>
+                      {view.badge && (
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
+                            isDark
+                              ? "bg-[#F59E0B]/20 text-[#FBBF24]"
+                              : "bg-[#FEF3C7] text-[#92400E]"
+                          }`}
+                        >
+                          {view.badge}
+                        </span>
+                      )}
+                    </div>
+                    {view.subtitle && (
+                      <p
+                        className={`mt-0.5 line-clamp-2 text-xs ${
+                          isDark ? "text-[#E7D8C9]/75" : "text-[#6E5A4B]"
+                        }`}
+                      >
+                        {view.subtitle}
+                      </p>
                     )}
                   </div>
-                  {view.subtitle && (
-                    <p className="mt-0.5 line-clamp-2 text-xs text-[#6E5A4B]">{view.subtitle}</p>
-                  )}
                 </div>
-              </div>
 
-              <button
-                type="button"
-                onClick={onClose}
-                className="tm-press flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F3ECE0] text-[#6E5A4B] hover:bg-[#C2410C] hover:text-white"
-                aria-label="Tutup"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          )}
-        </div>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className={`tm-press flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                    isDark
+                      ? "border border-white/15 bg-white/10 text-[#FFF8EE] hover:bg-[#C2410C]"
+                      : "bg-[#F3ECE0] text-[#6E5A4B] hover:bg-[#C2410C] hover:text-white"
+                  }`}
+                  aria-label="Tutup"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         <div ref={bodyRef} className="tm-sheet-body">
           {view.children}
