@@ -787,6 +787,11 @@
   pointer-events: none;
   contain: layout style;
 }
+@media (min-width: 640px) {
+  .tm-dock-wrap {
+    display: none;
+  }
+}
 .tm-dock {
   pointer-events: auto;
   position: relative;
