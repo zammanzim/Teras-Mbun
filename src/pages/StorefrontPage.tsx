@@ -37,6 +37,7 @@ import {
 } from "../lib/storage";
 import { CheckoutDrawer } from "../components/customer/CheckoutDrawer";
 import { MenuCustomizeSheet } from "../components/customer/MenuCustomizeSheet";
+import { setGlobalBgMediaId } from "../components/ui/GlobalBackground";
 import { useToast } from "../components/ui/ToastProvider";
 
 export function StorefrontPage() {
@@ -62,6 +63,7 @@ export function StorefrontPage() {
       .then((res) => {
         if (!active) return;
         setData(res);
+        setGlobalBgMediaId(res.settings.cover_media_id);
         // Sinkronisasi keranjang terhadap menu yang masih ada/tersedia
         const menuMap = new Map(res.menus.map((m) => [m.id, m]));
         setCart((prev) => {
@@ -218,7 +220,6 @@ export function StorefrontPage() {
 
   const settings = data?.settings;
   const storeStatus = data?.store_status;
-  const coverSrc = mediaUrl(settings?.cover_media_id);
   const canOrder = storeStatus ? storeStatus.effective_mode !== "closed" : false;
 
   const statusBadgeClass =
@@ -229,19 +230,19 @@ export function StorefrontPage() {
         : "bg-[#FEE2E2] text-[#991B1B] border-[#FCA5A5]";
 
   return (
-    <div className="min-h-dvh bg-[#FAF7F2] pb-28">
-      {/* Topbar ramping & bersih */}
-      <header className="sticky top-0 z-30 border-b border-[#EAE2D6]/90 bg-[#FAF7F2]/92 backdrop-blur-md">
+    <div className="min-h-dvh pb-28">
+      {/* Topbar ramping & dark glass agar serasi dengan background foto */}
+      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#2A1810]/80 text-[#FAF7F2] backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <Link to="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2A1810] text-[#F59E0B] shadow-xs">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#F59E0B] to-[#D97706] text-[#2A1810] shadow-xs">
               <Store className="h-5 w-5" />
             </span>
             <div className="leading-tight">
-              <span className="font-display block text-lg font-bold tracking-tight text-[#2A1810]">
+              <span className="font-display block text-lg font-bold tracking-tight text-[#FFF8EE]">
                 {settings?.store_name || "Teras Mbun"}
               </span>
-              <span className="block text-[11px] font-semibold text-[#8A7460]">
+              <span className="block text-[11px] font-semibold text-[#FDE68A]/80">
                 Pesan Online
               </span>
             </div>
@@ -250,12 +251,12 @@ export function StorefrontPage() {
           <div className="flex items-center gap-2">
             <Link
               to="/pesanan"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD3C3] bg-white px-3 py-2 text-xs font-bold text-[#2A1810] shadow-xs transition hover:border-[#D97706]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/12 px-3 py-2 text-xs font-bold text-[#FFF8EE] shadow-xs transition hover:bg-white/20"
             >
-              <ReceiptText className="h-4 w-4 text-[#C2410C]" />
+              <ReceiptText className="h-4 w-4 text-[#FBBF24]" />
               <span>Pesanan Saya</span>
               {savedOrderCount > 0 && (
-                <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C2410C] px-1 text-[10px] font-extrabold text-white">
+                <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F59E0B] px-1 text-[10px] font-extrabold text-[#2A1810]">
                   {savedOrderCount}
                 </span>
               )}
@@ -265,16 +266,9 @@ export function StorefrontPage() {
       </header>
 
       <main className="mx-auto max-w-5xl px-4 pt-4">
-        {/* Banner Info Warung (bukan latar belakang penuh satu layar!) */}
-        <section className="relative overflow-hidden rounded-3xl border border-[#E7DCCB] bg-[#2A1810] text-[#FAF7F2] shadow-md">
-          {coverSrc && (
-            <img
-              src={coverSrc}
-              alt={settings?.store_name || "Teras Mbun"}
-              className="absolute inset-0 h-full w-full object-cover opacity-30"
-            />
-          )}
-          <div className="relative z-10 bg-gradient-to-r from-[#2A1810]/95 via-[#2A1810]/80 to-[#2A1810]/45 p-5 sm:p-7">
+        {/* Banner Info Warung (dark frosted glass di atas background foto) */}
+        <section className="relative overflow-hidden rounded-3xl border border-white/15 bg-[#24140C]/78 text-[#FAF7F2] shadow-lg backdrop-blur-md">
+          <div className="relative z-10 p-5 sm:p-7">
             <div className="flex flex-wrap items-center gap-2">
               {storeStatus && (
                 <span
@@ -336,7 +330,7 @@ export function StorefrontPage() {
         </section>
 
         {/* Pencarian & Filter Kategori Sticky */}
-        <div className="sticky top-[61px] z-20 -mx-4 mt-4 border-b border-[#EAE2D6]/70 bg-[#FAF7F2]/95 px-4 py-3 backdrop-blur-md">
+        <div className="sticky top-[61px] z-20 -mx-4 mt-4 border-b border-white/12 bg-[#2A1810]/76 px-4 py-3 backdrop-blur-md">
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A7460]" />
@@ -345,7 +339,7 @@ export function StorefrontPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari menu favoritmu…"
-                className="w-full rounded-xl border border-[#DFD3C3] bg-white py-2.5 pl-10 pr-9 text-sm outline-none transition focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/20"
+                className="w-full rounded-xl border border-white/25 bg-[#FFFBF4]/95 py-2.5 pl-10 pr-9 text-sm text-[#2A1810] outline-none transition focus:border-[#F59E0B] focus:bg-white focus:ring-2 focus:ring-[#F59E0B]/30"
               />
               {search && (
                 <button
@@ -365,8 +359,8 @@ export function StorefrontPage() {
                 onClick={() => setActiveCat("semua")}
                 className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                   activeCat === "semua"
-                    ? "bg-[#2A1810] text-white shadow-xs"
-                    : "border border-[#E5D9C5] bg-white text-[#6E5A4B] hover:border-[#D97706]"
+                    ? "bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] text-[#2A1810] shadow-xs"
+                    : "border border-white/18 bg-white/12 text-[#FFF8EE] hover:bg-white/20"
                 }`}
               >
                 Semua
@@ -378,8 +372,8 @@ export function StorefrontPage() {
                   onClick={() => setActiveCat(cat)}
                   className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                     activeCat === cat
-                      ? "bg-[#2A1810] text-white shadow-xs"
-                      : "border border-[#E5D9C5] bg-white text-[#6E5A4B] hover:border-[#D97706]"
+                      ? "bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] text-[#2A1810] shadow-xs"
+                      : "border border-white/18 bg-white/12 text-[#FFF8EE] hover:bg-white/20"
                   }`}
                 >
                   {formatCategoryLabel(cat)}
@@ -429,11 +423,14 @@ export function StorefrontPage() {
           ) : (
             filteredGroups.map(([cat, items]) => (
               <section key={cat}>
-                <div className="mb-3.5 flex items-center justify-between">
-                  <h2 className="font-display text-xl font-bold text-[#2A1810]">
+                <div className="mb-3.5 flex items-center gap-3">
+                  <h2 className="font-display text-xl font-bold text-[#FBBF24] drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)]">
                     {formatCategoryLabel(cat)}
                   </h2>
-                  <span className="text-xs font-semibold text-[#8A7460]">{items.length} menu</span>
+                  <div className="h-0.5 flex-1 rounded-full bg-gradient-to-r from-[#F59E0B]/75 to-transparent" />
+                  <span className="rounded-full bg-[#2A1810]/60 px-2.5 py-0.5 text-[11px] font-bold text-[#FAF7F2]">
+                    {items.length} menu
+                  </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
@@ -448,7 +445,7 @@ export function StorefrontPage() {
                       <article
                         key={menu.id}
                         onClick={() => !soldOut && setCustomizingMenu(menu)}
-                        className={`group flex flex-col overflow-hidden rounded-2xl border bg-white shadow-xs transition ${
+                        className={`group flex flex-col overflow-hidden rounded-2xl border bg-[#FFFBF4]/96 shadow-md transition ${
                           soldOut
                             ? "border-[#EAE2D6] opacity-65"
                             : inCartQty > 0
@@ -558,11 +555,16 @@ export function StorefrontPage() {
         </div>
 
         {/* Footer ringkas & link login staf yang sopan */}
-        <footer className="mt-14 border-t border-[#EAE2D6] pt-6 text-center text-xs text-[#8A7460]">
-          <p className="font-semibold text-[#6E5A4B]">{settings?.store_name || "Teras Mbun"}</p>
+        <footer className="mt-14 border-t border-white/15 pt-6 text-center text-xs text-[#FAF7F2]/80">
+          <p className="font-semibold text-[#FFF8EE] drop-shadow-xs">
+            {settings?.store_name || "Teras Mbun"}
+          </p>
           <p className="mt-1">
             Staf warung?{" "}
-            <Link to="/dapur" className="font-bold text-[#6E5A4B] underline hover:text-[#2A1810]">
+            <Link
+              to="/dapur"
+              className="font-bold text-[#FBBF24] underline decoration-[#FBBF24]/60 underline-offset-4 hover:text-[#FDE68A]"
+            >
               Masuk Dapur / Admin
             </Link>
           </p>

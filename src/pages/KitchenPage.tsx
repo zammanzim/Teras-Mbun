@@ -29,6 +29,7 @@ import { playOrderChime } from "../lib/sound";
 import { KitchenOrderCard } from "../components/kitchen/KitchenOrderCard";
 import { Receipt58mmModal } from "../components/kitchen/Receipt58mmModal";
 import { Modal } from "../components/ui/Modal";
+import { setGlobalBgMediaId } from "../components/ui/GlobalBackground";
 import { useToast } from "../components/ui/ToastProvider";
 
 type TabFilter = "menunggu" | "dibuat" | "siap_diantar" | "selesai" | "batal";
@@ -82,6 +83,7 @@ export function KitchenPage() {
         const res = await api.getKitchenOrders(dateFilter, search);
         setOrders(res.orders);
         setSettings(res.settings);
+        setGlobalBgMediaId(res.settings.cover_media_id);
       } catch (err) {
         if (!silent) {
           toast(err instanceof Error ? err.message : "Gagal memuat pesanan.", "error");
@@ -248,8 +250,8 @@ export function KitchenPage() {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#FAF7F2]">
-        <Loader2 className="h-7 w-7 animate-spin text-[#C2410C]" />
+      <div className="flex min-h-dvh items-center justify-center">
+        <Loader2 className="h-7 w-7 animate-spin text-[#FBBF24]" />
       </div>
     );
   }
@@ -257,9 +259,9 @@ export function KitchenPage() {
   if (!staff) return null;
 
   return (
-    <div className="min-h-dvh bg-[#FAF7F2] pb-16">
+    <div className="min-h-dvh pb-16">
       {/* Topbar Dapur */}
-      <header className="sticky top-0 z-30 border-b border-[#3E271C] bg-[#2A1810] text-[#FAF7F2] shadow-sm">
+      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#2A1810]/86 text-[#FAF7F2] shadow-sm backdrop-blur-md">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-3">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D97706] text-[#2A1810]">

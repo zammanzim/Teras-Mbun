@@ -90,8 +90,8 @@ export function AnalyticsPanel() {
               onClick={() => setRange(k)}
               className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                 range === k
-                  ? "bg-[#2A1810] text-white"
-                  : "border border-[#DFD3C3] bg-white text-[#6E5A4B] hover:border-[#D97706]"
+                  ? "bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] text-[#2A1810] shadow-xs"
+                  : "border border-white/18 bg-[#2A1810]/70 text-[#FFF8EE] backdrop-blur-sm hover:bg-[#2A1810]/90"
               }`}
             >
               {label}

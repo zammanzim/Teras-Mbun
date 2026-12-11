@@ -8,6 +8,7 @@ import {
 } from "../../../shared/types";
 import { api } from "../../lib/api";
 import { compressImage } from "../../lib/image";
+import { setGlobalBgMediaId } from "../ui/GlobalBackground";
 import { useToast } from "../ui/ToastProvider";
 
 const DAYS: Array<{ key: "0" | "1" | "2" | "3" | "4" | "5" | "6"; label: string }> = [
@@ -62,17 +63,19 @@ export function StoreSettingsPanel() {
       });
       const res = await api.adminUploadMedia(kind, blob);
       setSettings(res.settings);
-      toast(kind === "qris" ? "Gambar QRIS diperbarui!" : "Banner warung diperbarui!");
+      if (kind === "cover") setGlobalBgMediaId(res.settings.cover_media_id);
+      toast(kind === "qris" ? "Gambar QRIS diperbarui!" : "Foto latar web diperbarui!");
     } catch (err) {
       toast(err instanceof Error ? err.message : "Gagal unggah gambar.", "error");
     }
   }
 
   async function handleDeleteMedia(kind: "qris" | "cover") {
-    if (!window.confirm(`Hapus gambar ${kind === "qris" ? "QRIS" : "banner"}?`)) return;
+    if (!window.confirm(`Hapus ${kind === "qris" ? "gambar QRIS" : "foto latar web"}?`)) return;
     try {
       const res = await api.adminDeleteMedia(kind);
       setSettings(res.settings);
+      if (kind === "cover") setGlobalBgMediaId(null);
       toast("Gambar dihapus.");
     } catch (err) {
       toast(err instanceof Error ? err.message : "Gagal hapus gambar.", "error");
@@ -353,12 +356,19 @@ export function StoreSettingsPanel() {
         </section>
 
         <section className="space-y-3 rounded-3xl border border-[#EAE2D6] bg-white p-5 shadow-xs">
-          <h3 className="font-display text-base font-bold text-[#2A1810]">Banner Header Storefront</h3>
+          <div>
+            <h3 className="font-display text-base font-bold text-[#2A1810]">
+              Foto Latar Web (Background)
+            </h3>
+            <p className="mt-0.5 text-xs text-[#6E5A4B]">
+              Tampil penuh di latar belakang seluruh halaman. Jika dihapus, kembali ke gradient hangat.
+            </p>
+          </div>
           <div className="flex h-48 items-center justify-center overflow-hidden rounded-2xl border border-[#EAE2D6] bg-[#2A1810]">
             {coverSrc ? (
-              <img src={coverSrc} alt="Cover" className="h-full w-full object-cover" />
+              <img src={coverSrc} alt="Foto latar" className="h-full w-full object-cover" />
             ) : (
-              <span className="text-xs font-semibold text-[#E7D8C9]">Default Espresso Hangat</span>
+              <span className="text-xs font-semibold text-[#E7D8C9]">Gradient Hangat Default</span>
             )}
           </div>
           <div className="flex gap-2">
@@ -367,7 +377,7 @@ export function StoreSettingsPanel() {
               onClick={() => coverRef.current?.click()}
               className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#2A1810] py-2.5 text-xs font-bold text-white"
             >
-              <Camera className="h-3.5 w-3.5" /> Ganti Banner
+              <Camera className="h-3.5 w-3.5" /> Ganti Foto Latar
             </button>
             {coverSrc && (
               <button

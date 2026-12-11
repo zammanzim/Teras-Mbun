@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ToastProvider } from "./components/ui/ToastProvider";
+import { GlobalBackground } from "./components/ui/GlobalBackground";
 import { PwaUpdatePrompt } from "./components/ui/PwaUpdatePrompt";
 import { StorefrontPage } from "./pages/StorefrontPage";
 import { MyOrdersPage } from "./pages/MyOrdersPage";
@@ -11,6 +12,7 @@ import { AdminPage } from "./pages/AdminPage";
 export function App() {
   return (
     <ToastProvider>
+      <GlobalBackground />
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<StorefrontPage />} />

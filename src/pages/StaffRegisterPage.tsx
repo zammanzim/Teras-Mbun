@@ -30,16 +30,16 @@ export function StaffRegisterPage() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-[#FAF7F2] px-4 py-10">
+    <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
         <Link
           to="/login"
-          className="mb-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#6E5A4B] hover:text-[#2A1810]"
+          className="mb-4 inline-flex items-center gap-1.5 rounded-xl bg-[#2A1810]/65 px-3 py-1.5 text-xs font-bold text-[#FFF8EE] backdrop-blur-sm hover:bg-[#2A1810]/85"
         >
-          <ArrowLeft className="h-4 w-4" /> Kembali ke Login
+          <ArrowLeft className="h-4 w-4 text-[#FBBF24]" /> Kembali ke Login
         </Link>
 
-        <div className="rounded-3xl border border-[#EAE2D6] bg-white p-6 shadow-md sm:p-8">
+        <div className="rounded-3xl border border-white/40 bg-[#FFFBF4]/96 p-6 shadow-xl sm:p-8">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FEF3C7] text-[#C2410C]">
             <UserPlus className="h-7 w-7" />
           </div>

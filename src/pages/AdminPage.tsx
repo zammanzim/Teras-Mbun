@@ -55,8 +55,8 @@ export function AdminPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#FAF7F2]">
-        <Loader2 className="h-7 w-7 animate-spin text-[#C2410C]" />
+      <div className="flex min-h-dvh items-center justify-center">
+        <Loader2 className="h-7 w-7 animate-spin text-[#FBBF24]" />
       </div>
     );
   }
@@ -64,8 +64,8 @@ export function AdminPage() {
   if (!staff) return null;
 
   return (
-    <div className="min-h-dvh bg-[#FAF7F2] pb-16">
-      <header className="sticky top-0 z-30 border-b border-[#3E271C] bg-[#2A1810] text-[#FAF7F2] shadow-sm">
+    <div className="min-h-dvh pb-16">
+      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#2A1810]/86 text-[#FAF7F2] shadow-sm backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D97706] text-[#2A1810]">
@@ -123,8 +123,8 @@ export function AdminPage() {
                 onClick={() => setTab(key)}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-bold transition ${
                   active
-                    ? "border-[#2A1810] bg-[#2A1810] text-white shadow-xs"
-                    : "border-[#E5D9C5] bg-white text-[#6E5A4B] hover:border-[#D97706] hover:text-[#2A1810]"
+                    ? "border-[#F59E0B] bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] text-[#2A1810] shadow-xs"
+                    : "border-white/18 bg-[#2A1810]/70 text-[#FFF8EE] backdrop-blur-sm hover:bg-[#2A1810]/90"
                 }`}
               >
                 <Icon className="h-4 w-4" /> {label}

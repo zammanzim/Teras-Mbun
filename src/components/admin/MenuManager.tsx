@@ -265,17 +265,17 @@ export function MenuManager() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-3xl border border-white/15 bg-[#2A1810]/72 px-5 py-4 text-[#FFF8EE] backdrop-blur-md">
         <div>
-          <h2 className="font-display text-xl font-bold text-[#2A1810]">Daftar Menu ({menus.length})</h2>
-          <p className="text-xs text-[#6E5A4B]">
+          <h2 className="font-display text-xl font-bold text-[#FBBF24]">Daftar Menu ({menus.length})</h2>
+          <p className="text-xs text-[#F3E6D3]/85">
             Atur harga coret promo, level pedas per item, varian/topping, stok angka, & foto.
           </p>
         </div>
         <button
           type="button"
           onClick={() => openForm(null)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#C2410C] px-4 py-2.5 text-xs font-extrabold text-white shadow-xs hover:bg-[#9A3412]"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] px-4 py-2.5 text-xs font-extrabold text-[#2A1810] shadow-xs hover:brightness-105"
         >
           <Plus className="h-4 w-4" /> Tambah Menu
         </button>

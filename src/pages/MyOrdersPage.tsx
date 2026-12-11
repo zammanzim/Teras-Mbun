@@ -31,6 +31,7 @@ import { api } from "../lib/api";
 import { loadOrderTokens, saveOrderToken } from "../lib/storage";
 import { buildBuyerToSellerMessage, buildWhatsAppUrl } from "../lib/whatsapp";
 import { QrisPaymentBox } from "../components/customer/QrisPaymentBox";
+import { setGlobalBgMediaId } from "../components/ui/GlobalBackground";
 import { useToast } from "../components/ui/ToastProvider";
 
 const PROGRESS_STEPS: Array<{ status: OrderStatus; label: string }> = [
@@ -92,7 +93,10 @@ export function MyOrdersPage() {
         api.getStorefront().catch(() => null),
         tokens.length > 0 ? api.trackByTokens(tokens) : Promise.resolve({ orders: [] }),
       ]);
-      if (sf) setSettings(sf.settings);
+      if (sf) {
+        setSettings(sf.settings);
+        setGlobalBgMediaId(sf.settings.cover_media_id);
+      }
       setOrders(ordRes.orders);
     } catch (err) {
       if (!silent) {
@@ -189,26 +193,26 @@ export function MyOrdersPage() {
   const visibleOrders = showOlder ? orders : orders.slice(0, 1);
 
   return (
-    <div className="min-h-dvh bg-[#FAF7F2] pb-16">
-      <header className="sticky top-0 z-30 border-b border-[#EAE2D6] bg-[#FAF7F2]/95 backdrop-blur-md">
+    <div className="min-h-dvh pb-16">
+      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#2A1810]/82 text-[#FAF7F2] backdrop-blur-md">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm font-bold text-[#2A1810] hover:bg-[#EFE6D8]"
+            className="inline-flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm font-bold text-[#FFF8EE] hover:bg-white/12"
           >
-            <ArrowLeft className="h-4 w-4" /> Kembali ke Menu
+            <ArrowLeft className="h-4 w-4 text-[#FBBF24]" /> Kembali ke Menu
           </Link>
 
           <div className="flex items-center gap-2">
             {liveConnected && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2.5 py-1 text-[11px] font-bold text-[#166534]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-1 text-[11px] font-bold text-emerald-300">
                 <Wifi className="h-3 w-3" /> Live
               </span>
             )}
             <button
               type="button"
               onClick={() => loadOrders(false)}
-              className="rounded-xl border border-[#DFD3C3] bg-white p-2 text-[#6E5A4B] hover:text-[#2A1810]"
+              className="rounded-xl border border-white/15 bg-white/10 p-2 text-[#FFF8EE] hover:bg-white/20"
               aria-label="Segarkan status"
             >
               <RefreshCw className="h-4 w-4" />
@@ -220,17 +224,19 @@ export function MyOrdersPage() {
       <main className="mx-auto max-w-2xl space-y-5 px-4 pt-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h1 className="font-display text-2xl font-bold text-[#2A1810]">Pesanan Saya</h1>
-            <p className="text-xs text-[#6E5A4B]">
+            <h1 className="font-display text-2xl font-bold text-[#FFF8EE] drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
+              Pesanan Saya
+            </h1>
+            <p className="text-xs text-[#F3E6D3]/85">
               Status pesananmu terupdate otomatis tanpa perlu refresh.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setLookupOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD3C3] bg-white px-3 py-2 text-xs font-bold text-[#2A1810] shadow-xs hover:border-[#D97706]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-[#2A1810]/70 px-3 py-2 text-xs font-bold text-[#FFF8EE] shadow-xs backdrop-blur-sm hover:bg-[#2A1810]/90"
           >
-            <Search className="h-3.5 w-3.5 text-[#C2410C]" /> Lacak dari HP Lain
+            <Search className="h-3.5 w-3.5 text-[#FBBF24]" /> Lacak dari HP Lain
           </button>
         </div>
 
@@ -515,7 +521,7 @@ export function MyOrdersPage() {
               <button
                 type="button"
                 onClick={() => setShowOlder((v) => !v)}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-[#D6C7B2] bg-white/70 py-3 text-xs font-bold text-[#6E5A4B] hover:border-[#D97706] hover:text-[#2A1810]"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-white/35 bg-[#2A1810]/65 py-3 text-xs font-bold text-[#FFF8EE] backdrop-blur-sm hover:bg-[#2A1810]/85"
               >
                 {showOlder ? (
                   <>
