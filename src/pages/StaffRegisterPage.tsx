@@ -34,7 +34,7 @@ export function StaffRegisterPage() {
       <div className="w-full max-w-md">
         <Link
           to="/login"
-          className="mb-4 inline-flex items-center gap-1.5 rounded-xl bg-[#2A1810]/65 px-3 py-1.5 text-xs font-bold text-[#FFF8EE] backdrop-blur-sm hover:bg-[#2A1810]/85"
+          className="mb-4 inline-flex items-center gap-1.5 rounded-xl bg-[#2A1810]/85 px-3 py-1.5 text-xs font-bold text-[#FFF8EE] hover:bg-[#2A1810]"
         >
           <ArrowLeft className="h-4 w-4 text-[#FBBF24]" /> Kembali ke Login
         </Link>

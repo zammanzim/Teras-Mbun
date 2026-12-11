@@ -91,7 +91,7 @@ export function AnalyticsPanel() {
               className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                 range === k
                   ? "bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] text-[#2A1810] shadow-xs"
-                  : "border border-white/18 bg-[#2A1810]/70 text-[#FFF8EE] backdrop-blur-sm hover:bg-[#2A1810]/90"
+                  : "border border-white/18 bg-[#2A1810]/85 text-[#FFF8EE] hover:bg-[#2A1810]"
               }`}
             >
               {label}

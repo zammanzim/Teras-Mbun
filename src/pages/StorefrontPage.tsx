@@ -591,9 +591,9 @@ export function StorefrontPage() {
           {storeStatus && (
             <div
               style={{ "--tm-i": 3 } as CSSProperties}
-              className="tm-card-enter mt-5 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-full border border-white/16 bg-[#1B0F09]/84 px-4 py-2 text-xs font-bold text-[#FFF8EE] shadow-[0_6px_18px_rgba(8,3,1,0.35)]"
+              className="tm-card-enter mt-5 inline-flex max-w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-full border border-white/16 bg-[#1B0F09]/84 px-3.5 py-2 text-[11px] font-bold text-[#FFF8EE] shadow-[0_6px_18px_rgba(8,3,1,0.35)] sm:gap-x-3 sm:px-4 sm:text-xs"
             >
-              <span className="inline-flex items-center gap-2">
+              <span className="inline-flex shrink-0 items-center gap-1.5 sm:gap-2">
                 <span className={`tm-live-dot ${liveDotClass}`} />
                 <span
                   className={
@@ -609,9 +609,9 @@ export function StorefrontPage() {
               </span>
               {storeStatus.today_hours && (
                 <>
-                  <span aria-hidden="true" className="h-3.5 w-px bg-white/18" />
-                  <span className="inline-flex items-center gap-1.5 text-[#FDE68A]">
-                    <Clock className="h-3.5 w-3.5 text-[#FBBF24]" />
+                  <span aria-hidden="true" className="hidden h-3.5 w-px bg-white/18 min-[350px]:inline-block" />
+                  <span className="inline-flex shrink-0 items-center gap-1 text-[#FDE68A] sm:gap-1.5">
+                    <Clock className="h-3 w-3 text-[#FBBF24] sm:h-3.5 sm:w-3.5" />
                     <span>Buka {storeStatus.today_hours}</span>
                   </span>
                 </>

@@ -265,7 +265,7 @@ export function MenuManager() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-3xl border border-white/15 bg-[#2A1810]/72 px-5 py-4 text-[#FFF8EE] backdrop-blur-md">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-3xl border border-white/15 bg-[#2A1810]/88 px-5 py-4 text-[#FFF8EE]">
         <div>
           <h2 className="font-display text-xl font-bold text-[#FBBF24]">Daftar Menu ({menus.length})</h2>
           <p className="text-xs text-[#F3E6D3]/85">
