@@ -47,6 +47,7 @@ import {
 import { useOverlayBackClose } from "../hooks/useOverlayBackClose";
 import { CheckoutDrawer } from "../components/customer/CheckoutDrawer";
 import { MenuCustomizeSheet } from "../components/customer/MenuCustomizeSheet";
+import { PopularCarousel } from "../components/customer/PopularCarousel";
 import { CommandDock } from "../components/ui/CommandDock";
 import { GlidingTabs, type GlidingTabItem } from "../components/ui/GlidingTabs";
 import { setGlobalBgMediaId } from "../components/ui/GlobalBackground";
@@ -591,82 +592,23 @@ export function StorefrontPage() {
           </div>
         </section>
 
-        {/* ===== RAIL MENU POPULER (Full-Bleed Dark Vignette Photo Cards) ===== */}
+        {/* ===== RAIL MENU POPULER (Infinite Slow Auto-Scroll Carousel) ===== */}
         {!loading && featuredMenus.length > 0 && !hasActiveSearchOrFilter && (
           <section className="mt-2">
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br from-[#FBBF24] to-[#D97706] text-[#2A1810] shadow-xs">
-                  <Sparkles className="h-3.5 w-3.5" />
-                </span>
-                <h2 className="font-display text-lg font-bold text-[#FFF8EE] drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)] sm:text-xl">
-                  Menu Populer
-                </h2>
-              </div>
-              <span className="text-[11px] font-bold text-[#FDE68A]/85 drop-shadow-xs">
-                Geser buat lihat →
+            <div className="mb-2.5 flex items-center gap-2">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br from-[#FBBF24] to-[#D97706] text-[#2A1810] shadow-xs">
+                <Sparkles className="h-3.5 w-3.5" />
               </span>
+              <h2 className="font-display text-lg font-bold text-[#FFF8EE] drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)] sm:text-xl">
+                Menu Populer
+              </h2>
             </div>
 
-            <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2.5">
-              {featuredMenus.map((menu, idx) => {
-                const src = mediaUrl(menu.media_id);
-                const inCartQty = qtyByMenuId.get(menu.id) || 0;
-                return (
-                  <button
-                    key={menu.id}
-                    type="button"
-                    onClick={() => setCustomizingMenu(menu)}
-                    style={{ "--tm-i": idx } as CSSProperties}
-                    className="tm-card-enter tm-card-lift group relative h-44 w-48 shrink-0 snap-start overflow-hidden rounded-2xl border border-white/18 bg-[#1E110A] text-left shadow-[0_14px_30px_rgba(10,4,1,0.46)] hover:border-[#F59E0B]/70 sm:h-48 sm:w-52"
-                  >
-                    {src && (
-                      <img
-                        src={src}
-                        alt={menu.nama}
-                        loading="lazy"
-                        className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-110"
-                      />
-                    )}
-                    {/* Vignette halus gelap-espresso agar teks & harga selalu tajam */}
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#160B06] via-[#160B06]/35 to-black/10" />
-
-                    {/* Top badges */}
-                    <div className="absolute left-2.5 top-2.5 flex items-center gap-1">
-                      {menu.bisa_pedas && (
-                        <span className="inline-flex items-center gap-0.5 rounded-lg border border-orange-300/25 bg-[#C2410C]/88 px-2 py-0.5 text-[10px] font-extrabold text-white shadow-xs backdrop-blur-xs">
-                          <Flame className="h-2.5 w-2.5" /> Pedas
-                        </span>
-                      )}
-                    </div>
-
-                    {inCartQty > 0 && (
-                      <span
-                        key={`feat-${menu.id}-${inCartQty}`}
-                        className="tm-pop-bump tabular absolute right-2.5 top-2.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-[#15803D] px-1.5 text-[11px] font-black text-white shadow-md ring-2 ring-[#160B06]"
-                      >
-                        {inCartQty}
-                      </span>
-                    )}
-
-                    {/* Bottom overlay info */}
-                    <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3">
-                      <div className="min-w-0 flex-1">
-                        <p className="font-display truncate text-sm font-bold leading-snug text-[#FFF8EE] drop-shadow-xs sm:text-[15px]">
-                          {menu.nama}
-                        </p>
-                        <span className="tabular mt-0.5 block text-xs font-extrabold text-[#FBBF24]">
-                          {formatRupiah(menu.harga)}
-                        </span>
-                      </div>
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FBBF24] to-[#D97706] text-[#2A1810] shadow-md transition duration-200 group-hover:scale-110">
-                        <Plus className="h-4 w-4" strokeWidth={2.7} />
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+            <PopularCarousel
+              items={featuredMenus}
+              qtyByMenuId={qtyByMenuId}
+              onSelect={(menu) => setCustomizingMenu(menu)}
+            />
           </section>
         )}
 
