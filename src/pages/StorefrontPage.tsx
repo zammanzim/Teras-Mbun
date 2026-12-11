@@ -7,6 +7,7 @@ import {
   ArrowUp,
   BellRing,
   ChefHat,
+  Clock,
   CupSoda,
   ExternalLink,
   Flame,
@@ -340,22 +341,16 @@ export function StorefrontPage() {
 
   return (
     <div className="tm-view-enter min-h-dvh pb-36 sm:pb-28">
-      {/* ===== HEADER GLASS + SPOTLIGHT PILL + CASCADE MENU ===== */}
-      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#22120B]/82 text-[#FAF7F2] shadow-[0_6px_24px_rgba(12,6,3,0.3)] backdrop-blur-lg">
+      {/* ===== HEADER SOLID-ESPRESSO RINGAN (0 backdrop-blur, tanpa status live di kiri) ===== */}
+      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#1D1009]/96 text-[#FAF7F2] shadow-[0_4px_16px_rgba(8,3,1,0.36)]">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2.5 px-4 py-2.5">
           <Link to="/" className="group flex min-w-0 items-center gap-2.5">
-            <span className="tm-logo-tilt flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FBBF24] via-[#F59E0B] to-[#D97706] text-[#2A1810] shadow-[0_4px_14px_rgba(245,158,11,0.42)]">
+            <span className="tm-logo-tilt flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FBBF24] via-[#F59E0B] to-[#D97706] text-[#2A1810]">
               <Store className="h-5 w-5" strokeWidth={2.4} />
             </span>
-            <div className="min-w-0 leading-tight">
-              <span className="font-display block truncate text-lg font-bold tracking-tight text-[#FFF8EE]">
-                {settings?.store_name || "Teras Mbun"}
-              </span>
-              <span className="flex items-center gap-1.5 text-[10.5px] font-bold text-[#FDE68A]/85">
-                {storeStatus && <span className={`tm-live-dot ${liveDotClass}`} />}
-                <span className="truncate">{storeStatus?.label || "Pesan Online"}</span>
-              </span>
-            </div>
+            <span className="font-display truncate text-lg font-bold tracking-tight text-[#FFF8EE]">
+              {settings?.store_name || "Teras Mbun"}
+            </span>
           </Link>
 
           <div className="flex items-center gap-2">
@@ -528,11 +523,11 @@ export function StorefrontPage() {
       </header>
 
       <main className="mx-auto max-w-5xl px-4 pt-4">
-        {/* ===== HERO: tanpa bungkus, rata tengah, minimalis (Judul, Subjudul, Lihat Menu, Lokasi) ===== */}
-        <section className="flex min-h-[62svh] flex-col items-center justify-center px-3 py-14 text-center sm:min-h-[68svh] sm:py-20">
+        {/* ===== HERO: tanpa bungkus, rata tengah, minimalis (Judul, Subjudul, Lihat Menu, Lokasi + Status & Jam Buka) ===== */}
+        <section className="flex min-h-[60svh] flex-col items-center justify-center px-3 py-14 text-center sm:min-h-[66svh] sm:py-20">
           <h1
             style={{ "--tm-i": 0 } as CSSProperties}
-            className="tm-card-enter font-display text-5xl font-bold leading-[1.06] tracking-tight text-[#FFF8EE] drop-shadow-[0_6px_26px_rgba(12,5,2,0.78)] sm:text-6xl"
+            className="tm-card-enter font-display text-5xl font-bold leading-[1.06] tracking-tight text-[#FFF8EE] drop-shadow-[0_4px_18px_rgba(10,4,1,0.75)] sm:text-6xl"
           >
             {(() => {
               const name = (settings?.store_name || "Teras Mbun").trim();
@@ -551,7 +546,7 @@ export function StorefrontPage() {
 
           <p
             style={{ "--tm-i": 1 } as CSSProperties}
-            className="tm-card-enter mt-4 max-w-md text-sm font-medium leading-relaxed text-[#FFF8EE]/92 drop-shadow-[0_2px_14px_rgba(12,5,2,0.82)] sm:text-base"
+            className="tm-card-enter mt-4 max-w-md text-sm font-medium leading-relaxed text-[#FFF8EE]/94 drop-shadow-[0_2px_10px_rgba(10,4,1,0.82)] sm:text-base"
           >
             {settings?.tagline ||
               "Jajanan hangat & minuman segar, dibuat langsung pas kamu pesan."}
@@ -564,7 +559,7 @@ export function StorefrontPage() {
             <button
               type="button"
               onClick={scrollToCatalog}
-              className="tm-press inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] px-6 py-3.5 text-sm font-black text-[#2A1810] shadow-[0_10px_28px_rgba(245,158,11,0.42)]"
+              className="tm-press inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] px-6 py-3.5 text-sm font-black text-[#2A1810] shadow-[0_8px_22px_rgba(245,158,11,0.38)]"
             >
               <span>Lihat Menu</span>
               <ArrowDown className="h-4 w-4" />
@@ -576,7 +571,7 @@ export function StorefrontPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 title={settings.alamat_toko || "Buka lokasi di Google Maps"}
-                className="tm-press inline-flex items-center gap-2 rounded-2xl border border-white/28 bg-[#22120B]/48 px-5 py-3.5 text-sm font-bold text-[#FFF8EE] shadow-[0_8px_22px_rgba(10,5,2,0.35)] backdrop-blur-md hover:bg-[#22120B]/72"
+                className="tm-press inline-flex items-center gap-2 rounded-2xl border border-white/25 bg-[#1D1009]/82 px-5 py-3.5 text-sm font-bold text-[#FFF8EE] shadow-[0_8px_20px_rgba(8,3,1,0.36)] hover:bg-[#26150C]"
               >
                 <MapPin className="h-4 w-4 text-[#FBBF24]" />
                 <span>Lokasi</span>
@@ -584,13 +579,45 @@ export function StorefrontPage() {
             ) : (
               <span
                 title={settings?.alamat_toko || "Lokasi Teras Mbun"}
-                className="inline-flex items-center gap-2 rounded-2xl border border-white/24 bg-[#22120B]/44 px-5 py-3.5 text-sm font-bold text-[#FFF8EE] backdrop-blur-md"
+                className="inline-flex items-center gap-2 rounded-2xl border border-white/22 bg-[#1D1009]/80 px-5 py-3.5 text-sm font-bold text-[#FFF8EE]"
               >
                 <MapPin className="h-4 w-4 text-[#FBBF24]" />
                 <span>Lokasi</span>
               </span>
             )}
           </div>
+
+          {/* Status Buka & Jam Operasional di bawah tombol Lihat Menu & Lokasi */}
+          {storeStatus && (
+            <div
+              style={{ "--tm-i": 3 } as CSSProperties}
+              className="tm-card-enter mt-5 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-full border border-white/16 bg-[#1B0F09]/84 px-4 py-2 text-xs font-bold text-[#FFF8EE] shadow-[0_6px_18px_rgba(8,3,1,0.35)]"
+            >
+              <span className="inline-flex items-center gap-2">
+                <span className={`tm-live-dot ${liveDotClass}`} />
+                <span
+                  className={
+                    storeStatus.effective_mode === "open"
+                      ? "text-emerald-300"
+                      : storeStatus.effective_mode === "preorder_only"
+                        ? "text-[#FBBF24]"
+                        : "text-red-300"
+                  }
+                >
+                  {storeStatus.label}
+                </span>
+              </span>
+              {storeStatus.today_hours && (
+                <>
+                  <span aria-hidden="true" className="h-3.5 w-px bg-white/18" />
+                  <span className="inline-flex items-center gap-1.5 text-[#FDE68A]">
+                    <Clock className="h-3.5 w-3.5 text-[#FBBF24]" />
+                    <span>Buka {storeStatus.today_hours}</span>
+                  </span>
+                </>
+              )}
+            </div>
+          )}
         </section>
 
         {/* ===== RAIL MENU POPULER (Infinite Slow Auto-Scroll Carousel) ===== */}
@@ -613,9 +640,9 @@ export function StorefrontPage() {
           </section>
         )}
 
-        {/* ===== STICKY FILTER BAR TUNGGAL (tanpa kotak-dalam-kotak, 1 baris ramping) ===== */}
+        {/* ===== STICKY FILTER BAR TUNGGAL (0 backdrop-blur, 1 baris ramping) ===== */}
         <div id="katalog-menu" className="sticky top-[62px] z-20 mt-5 scroll-mt-16">
-          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-white/15 bg-[#1A0F09]/84 p-1.5 shadow-[0_12px_32px_rgba(8,3,1,0.48),inset_0_1px_0_rgba(255,248,238,0.1)] backdrop-blur-xl">
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-white/15 bg-[#1B0F09]/95 p-1.5 shadow-[0_10px_24px_rgba(8,3,1,0.45)]">
             <GlidingTabs
               items={categoryTabs}
               value={activeCat}
@@ -671,14 +698,14 @@ export function StorefrontPage() {
           </div>
         </div>
 
-        {/* ===== KATALOG MENU (Smoked Espresso Glass Cards) ===== */}
+        {/* ===== KATALOG MENU (Smoked Espresso — 0 backdrop-blur untuk 60-120fps di HP!) ===== */}
         <div className="mt-5 space-y-8">
           {loading ? (
             <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => (
                 <div
                   key={i}
-                  className="overflow-hidden rounded-2xl border border-white/14 bg-[#1E110A]/78 p-3 shadow-lg backdrop-blur-md"
+                  className="overflow-hidden rounded-2xl border border-white/12 bg-[#1B0F09]/92 p-3 shadow-md"
                 >
                   <div className="tm-skel-dark aspect-[16/11] rounded-xl" />
                   <div className="tm-skel-dark mt-3 h-4 w-3/4 rounded-md" />
@@ -691,7 +718,7 @@ export function StorefrontPage() {
               ))}
             </div>
           ) : error ? (
-            <div className="tm-view-enter rounded-3xl border border-red-400/30 bg-[#1E110A]/85 p-8 text-center text-[#FFF8EE] shadow-xl backdrop-blur-md">
+            <div className="tm-view-enter rounded-3xl border border-red-400/30 bg-[#1B0F09]/94 p-8 text-center text-[#FFF8EE] shadow-lg">
               <p className="font-display text-lg font-bold">Menu gagal dimuat</p>
               <p className="mt-1 text-sm text-[#E7D8C9]/80">{error}</p>
               <button
@@ -703,7 +730,7 @@ export function StorefrontPage() {
               </button>
             </div>
           ) : filteredGroups.length === 0 ? (
-            <div className="tm-view-enter rounded-3xl border border-white/15 bg-[#1E110A]/80 p-10 text-center text-[#FFF8EE] shadow-xl backdrop-blur-md">
+            <div className="tm-view-enter rounded-3xl border border-white/15 bg-[#1B0F09]/94 p-10 text-center text-[#FFF8EE] shadow-lg">
               <UtensilsCrossed className="mx-auto h-10 w-10 text-[#FBBF24]/70" />
               <p className="font-display mt-3 text-lg font-bold">Menu tidak ditemukan</p>
               <p className="mt-1 text-sm text-[#E7D8C9]/75">
@@ -719,13 +746,16 @@ export function StorefrontPage() {
             </div>
           ) : (
             filteredGroups.map(([cat, items]) => (
-              <section key={`${cat}-${activeCat}-${filters.onlySpicy}-${filters.onlyPromo}`}>
+              <section
+                key={`${cat}-${activeCat}-${filters.onlySpicy}-${filters.onlyPromo}`}
+                className="tm-catalog-section"
+              >
                 <div className="mb-3.5 flex items-center gap-3">
-                  <h2 className="font-display text-xl font-bold text-[#FBBF24] drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]">
+                  <h2 className="font-display text-xl font-bold text-[#FBBF24] drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
                     {formatCategoryLabel(cat)}
                   </h2>
                   <div className="h-0.5 flex-1 rounded-full bg-gradient-to-r from-[#F59E0B]/80 to-transparent" />
-                  <span className="rounded-full border border-white/15 bg-[#22120B]/70 px-2.5 py-0.5 text-[11px] font-bold text-[#FAF7F2] backdrop-blur-xs">
+                  <span className="rounded-full border border-white/15 bg-[#1B0F09]/90 px-2.5 py-0.5 text-[11px] font-bold text-[#FAF7F2]">
                     {items.length} menu
                   </span>
                 </div>
@@ -745,15 +775,14 @@ export function StorefrontPage() {
                         key={menu.id}
                         style={{ "--tm-i": idx } as CSSProperties}
                         onClick={() => !soldOut && setCustomizingMenu(menu)}
-                        className={`tm-card-enter tm-card-lift group flex flex-col overflow-hidden rounded-2xl border bg-[#1E110A]/78 text-[#FFF8EE] shadow-[0_14px_32px_rgba(10,4,1,0.42),inset_0_1px_0_rgba(255,248,238,0.1)] backdrop-blur-md ${
+                        className={`tm-card-enter tm-card-lift group flex flex-col overflow-hidden rounded-2xl border bg-[#1B0F09]/92 text-[#FFF8EE] shadow-[0_10px_22px_rgba(8,3,1,0.4)] ${
                           soldOut
                             ? "border-white/10 opacity-60"
                             : inCartQty > 0
                               ? "cursor-pointer border-[#F59E0B]/85 ring-2 ring-[#F59E0B]/28"
-                              : "cursor-pointer border-white/14 hover:border-[#F59E0B]/65 hover:bg-[#25150D]/86"
+                              : "cursor-pointer border-white/14 hover:border-[#F59E0B]/65"
                         }`}
                       >
-                        {/* Area Foto / Ilustrasi Hangat dengan Fade Halus ke Bodi Kaca */}
                         <div className="relative aspect-[16/11] w-full overflow-hidden bg-[#2B180E]">
                           {imgSrc ? (
                             <>
@@ -761,64 +790,64 @@ export function StorefrontPage() {
                                 src={imgSrc}
                                 alt={menu.nama}
                                 loading="lazy"
-                                className="h-full w-full object-cover transition duration-500 group-hover:scale-108"
+                                decoding="async"
+                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                               />
-                              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#1E110A] via-[#1E110A]/40 to-transparent" />
+                              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#1B0F09] via-[#1B0F09]/40 to-transparent" />
                             </>
                           ) : (
-                            <div className="relative flex h-full w-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-[#3B2214] via-[#2A170D] to-[#1E110A] text-[#FBBF24]/80">
-                              <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute h-24 w-24 rounded-full bg-[#F59E0B]/15 blur-2xl transition duration-500 group-hover:scale-125 group-hover:bg-[#F59E0B]/25"
-                              />
-                              <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-[#F59E0B]/25 bg-[#F59E0B]/12 shadow-inner transition duration-300 group-hover:scale-110">
+                            <div
+                              className="relative flex h-full w-full flex-col items-center justify-center gap-1.5 text-[#FBBF24]/80"
+                              style={{
+                                background:
+                                  "radial-gradient(circle at 50% 42%, rgba(245,158,11,0.18), transparent 62%), linear-gradient(135deg, #3A2214 0%, #27150C 55%, #1B0F09 100%)",
+                              }}
+                            >
+                              <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#F59E0B]/25 bg-[#F59E0B]/12">
                                 {isDrink ? (
                                   <CupSoda className="h-5 w-5 text-[#FBBF24]" />
                                 ) : (
                                   <UtensilsCrossed className="h-5 w-5 text-[#FBBF24]" />
                                 )}
                               </span>
-                              <span className="relative text-[10px] font-bold tracking-wider text-[#FDE68A]/60 uppercase">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#FDE68A]/60">
                                 {formatCategoryLabel(menu.kategori)}
                               </span>
                             </div>
                           )}
 
-                          {/* Badge Atas Kiri: Habis / Promo */}
                           <div className="absolute left-2 top-2 flex flex-wrap gap-1">
                             {soldOut && (
-                              <span className="rounded-lg border border-white/15 bg-black/75 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white/90 backdrop-blur-xs">
+                              <span className="rounded-lg border border-white/15 bg-black/80 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white/90">
                                 Habis
                               </span>
                             )}
                             {!soldOut && hasPromo && (
-                              <span className="inline-flex items-center gap-0.5 rounded-lg bg-[#EA580C] px-2 py-0.5 text-[10px] font-extrabold text-white shadow-sm">
+                              <span className="inline-flex items-center gap-0.5 rounded-lg bg-[#EA580C] px-2 py-0.5 text-[10px] font-extrabold text-white">
                                 <Sparkles className="h-2.5 w-2.5" /> Promo
                               </span>
                             )}
                           </div>
 
-                          {/* Badge Bawah Kiri di atas Foto: Pedas / Opsi */}
                           {(menu.bisa_pedas || menu.opsi.length > 0) && (
                             <div className="absolute bottom-2 left-2 flex flex-wrap gap-1">
                               {menu.bisa_pedas && (
-                                <span className="inline-flex items-center gap-0.5 rounded-md border border-orange-300/25 bg-[#C2410C]/85 px-1.5 py-0.5 text-[9.5px] font-extrabold text-white backdrop-blur-xs">
+                                <span className="inline-flex items-center gap-0.5 rounded-md border border-orange-300/25 bg-[#C2410C]/92 px-1.5 py-0.5 text-[9.5px] font-extrabold text-white">
                                   <Flame className="h-2.5 w-2.5" /> Pedas
                                 </span>
                               )}
                               {menu.opsi.length > 0 && (
-                                <span className="inline-flex items-center gap-0.5 rounded-md border border-white/18 bg-black/55 px-1.5 py-0.5 text-[9.5px] font-bold text-[#FDE68A] backdrop-blur-xs">
+                                <span className="inline-flex items-center gap-0.5 rounded-md border border-white/18 bg-[#140A05]/85 px-1.5 py-0.5 text-[9.5px] font-bold text-[#FDE68A]">
                                   <SlidersHorizontal className="h-2.5 w-2.5" /> Opsi
                                 </span>
                               )}
                             </div>
                           )}
 
-                          {/* Badge Jumlah di Keranjang */}
                           {inCartQty > 0 && (
                             <span
                               key={`badge-${menu.id}-${inCartQty}`}
-                              className="tm-pop-bump tabular absolute right-2 top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-[#15803D] px-1.5 text-xs font-black text-white shadow-md ring-2 ring-[#1E110A]"
+                              className="tm-pop-bump tabular absolute right-2 top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-[#15803D] px-1.5 text-xs font-black text-white ring-2 ring-[#1B0F09]"
                             >
                               {inCartQty}
                             </span>
@@ -909,12 +938,14 @@ export function StorefrontPage() {
           )}
         </div>
 
-        {/* ===== SECTION CARA PESAN 3 LANGKAH + CTA BAWAH ===== */}
-        <section className="relative mt-12 overflow-hidden rounded-3xl border border-white/16 bg-[#22120B]/78 p-6 text-center text-[#FAF7F2] shadow-[0_18px_46px_rgba(12,6,3,0.45)] backdrop-blur-md sm:p-8">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-16 left-1/2 h-40 w-72 -translate-x-1/2 rounded-full bg-[#F59E0B]/18 blur-3xl"
-          />
+        {/* ===== SECTION CARA PESAN 3 LANGKAH + CTA BAWAH (0 blur-3xl / backdrop-blur) ===== */}
+        <section
+          className="relative mt-12 overflow-hidden rounded-3xl border border-white/14 p-6 text-center text-[#FAF7F2] shadow-[0_14px_34px_rgba(8,3,1,0.45)] sm:p-8"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 0%, rgba(245,158,11,0.14), transparent 55%), rgba(27,15,9,0.93)",
+          }}
+        >
           <p className="relative z-10 text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#FBBF24]">
             Udah Liat Menunya?
           </p>
@@ -948,9 +979,9 @@ export function StorefrontPage() {
               return (
                 <li
                   key={step.title}
-                  className="rounded-2xl border border-white/12 bg-white/[0.07] p-4 backdrop-blur-xs"
+                  className="rounded-2xl border border-white/12 bg-white/[0.06] p-4"
                 >
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#FBBF24] to-[#D97706] text-[#2A1810] shadow-xs">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#FBBF24] to-[#D97706] text-[#2A1810]">
                     <Icon className="h-4 w-4" strokeWidth={2.4} />
                   </span>
                   <h3 className="mt-3 text-sm font-extrabold text-[#FFF8EE]">{step.title}</h3>
@@ -1044,7 +1075,7 @@ export function StorefrontPage() {
             </div>
 
             <div className="animate-rise no-print pointer-events-none fixed inset-x-0 bottom-5 z-30 hidden justify-center px-4 sm:flex">
-              <div className="pointer-events-auto flex w-full max-w-xl items-center justify-between gap-4 rounded-2xl border border-white/20 bg-[#22120B]/92 p-2.5 pl-4 text-[#FFF8EE] shadow-[0_18px_44px_rgba(10,5,2,0.52)] backdrop-blur-lg">
+              <div className="pointer-events-auto flex w-full max-w-xl items-center justify-between gap-4 rounded-2xl border border-white/20 bg-[#1D1009]/96 p-2.5 pl-4 text-[#FFF8EE] shadow-[0_14px_34px_rgba(8,3,1,0.55)]">
                 <button
                   type="button"
                   onClick={() => setCheckoutOpen(true)}
@@ -1084,22 +1115,8 @@ export function StorefrontPage() {
           document.body,
         )}
 
-      {/* ===== MOBILE FLOATING COMMAND DOCK (60fps scroll-morph + hold-scrub) ===== */}
-      <CommandDock
-        cartCount={totalItems}
-        savedOrderCount={savedOrderCount}
-        searchOpen={spotlightOpen}
-        cartOpen={checkoutOpen}
-        onOpenSearch={() => setSpotlightOpen(true)}
-        onOpenCart={() => {
-          if (totalItems === 0) {
-            toast("Pilih menu dulu biar masuk keranjang ya!", "info");
-            scrollToCatalog();
-          } else {
-            setCheckoutOpen(true);
-          }
-        }}
-      />
+      {/* ===== MOBILE FLOATING COMMAND DOCK (2 slot: Menu & Pesanan) ===== */}
+      <CommandDock savedOrderCount={savedOrderCount} />
 
       {/* ===== SPOTLIGHT SEARCH & FILTER (Ctrl+K) ===== */}
       <SpotlightSearch

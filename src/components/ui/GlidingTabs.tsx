@@ -102,8 +102,8 @@ export function GlidingTabs<T extends string>({
           isBare
             ? "is-bare"
             : isGlass
-              ? "border border-white/15 bg-[#1D1009]/65 backdrop-blur-md"
-              : "border border-[#E5D9C5] bg-[#F3ECE0]/90 shadow-xs"
+              ? "border border-white/15 bg-[#1B0F09]/94"
+              : "border border-[#E5D9C5] bg-[#F3ECE0]/95 shadow-xs"
         }`}
       >
         <div ref={pillRef} className="tm-glide-pill" aria-hidden="true">

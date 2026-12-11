@@ -76,12 +76,14 @@ export function LoginPage() {
       <div className="w-full max-w-[820px]">
         <div className="grid grid-cols-1 overflow-hidden rounded-3xl border border-white/25 bg-[#FFFBF4]/97 shadow-[0_24px_64px_rgba(10,5,2,0.52)] md:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
           {/* Panel Kiri: Identitas Teras Mbun (adaptasi split bento osistarpanone) */}
-          <section className="relative flex flex-col justify-between overflow-hidden border-b border-white/15 bg-[#22120B] text-[#FFF8EE] md:border-b-0 md:border-r">
+          <section
+            className="relative flex flex-col justify-between overflow-hidden border-b border-white/15 bg-[#22120B] text-[#FFF8EE] md:border-b-0 md:border-r"
+            style={{
+              backgroundImage:
+                "radial-gradient(circle at 92% 14%, rgba(245,158,11,0.18), transparent 44%)",
+            }}
+          >
             <div className="h-1.5 w-full bg-gradient-to-r from-[#F59E0B] via-[#FBBF24] to-[#C2410C]" />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-12 top-8 h-44 w-44 rounded-full bg-[#F59E0B]/20 blur-3xl"
-            />
 
             <div className="relative z-10 flex flex-1 flex-col justify-between gap-5 p-5 md:p-7">
               <div>

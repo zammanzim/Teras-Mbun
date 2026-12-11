@@ -203,7 +203,7 @@ export function MenuCustomizeSheet({ menu, onClose, onAdd, canOrder }: Props) {
             ? "Stok Habis"
             : !canOrder
               ? "Warung Sedang Tutup"
-              : `Tambah · ${formatRupiah(unitPrice * qty)}`}
+              : `Masukin Keranjang · ${formatRupiah(unitPrice * qty)}`}
         </span>
       </button>
     </div>
@@ -228,15 +228,17 @@ export function MenuCustomizeSheet({ menu, onClose, onAdd, canOrder }: Props) {
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="relative flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#472916] via-[#2B170D] to-[#1A0F09]">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute h-40 w-40 rounded-full bg-[#F59E0B]/22 blur-3xl"
-            />
-            <span className="relative flex h-16 w-16 items-center justify-center rounded-3xl border border-[#F59E0B]/30 bg-[#F59E0B]/15 text-[#FBBF24] shadow-inner">
+          <div
+            className="relative flex h-full w-full flex-col items-center justify-center gap-2"
+            style={{
+              background:
+                "radial-gradient(circle at 50% 42%, rgba(245,158,11,0.22), transparent 60%), linear-gradient(135deg, #472916 0%, #2B170D 55%, #1A0F09 100%)",
+            }}
+          >
+            <span className="flex h-16 w-16 items-center justify-center rounded-3xl border border-[#F59E0B]/30 bg-[#F59E0B]/15 text-[#FBBF24]">
               {isDrink ? <CupSoda className="h-8 w-8" /> : <UtensilsCrossed className="h-8 w-8" />}
             </span>
-            <span className="relative text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#FDE68A]/70">
+            <span className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#FDE68A]/70">
               {formatCategoryLabel(activeMenu.kategori)}
             </span>
           </div>
@@ -247,16 +249,16 @@ export function MenuCustomizeSheet({ menu, onClose, onAdd, canOrder }: Props) {
 
         {/* Floating Badges Kiri Atas */}
         <div className="absolute left-4 top-9 flex flex-wrap gap-1.5">
-          <span className="rounded-full border border-white/20 bg-black/50 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#FDE68A] backdrop-blur-md">
+          <span className="rounded-full border border-white/20 bg-[#140A05]/85 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#FDE68A]">
             {formatCategoryLabel(activeMenu.kategori)}
           </span>
           {hasPromo && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#EA580C] px-2.5 py-1 text-[10px] font-extrabold text-white shadow-sm">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#EA580C] px-2.5 py-1 text-[10px] font-extrabold text-white">
               <Sparkles className="h-3 w-3" /> Promo
             </span>
           )}
           {activeMenu.stok != null && activeMenu.stok > 0 && activeMenu.stok <= 10 && (
-            <span className="rounded-full border border-amber-300/35 bg-amber-500/25 px-2.5 py-1 text-[10px] font-extrabold text-amber-100 backdrop-blur-md">
+            <span className="rounded-full border border-amber-300/35 bg-[#3A2210]/90 px-2.5 py-1 text-[10px] font-extrabold text-amber-100">
               Sisa {activeMenu.stok}
             </span>
           )}

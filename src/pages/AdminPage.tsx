@@ -74,7 +74,7 @@ export function AdminPage() {
 
   return (
     <div className="tm-view-enter min-h-dvh pb-16">
-      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#22120B]/86 text-[#FAF7F2] shadow-sm backdrop-blur-lg">
+      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#1D1009]/96 text-[#FAF7F2] shadow-sm">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3">
           <div className="group flex items-center gap-2.5">
             <span className="tm-logo-tilt flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#FBBF24] to-[#D97706] text-[#2A1810] shadow-xs">

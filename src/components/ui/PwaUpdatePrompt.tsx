@@ -14,7 +14,7 @@ export function PwaUpdatePrompt() {
   if (!needRefresh) return null;
 
   return (
-    <div className="animate-rise no-print fixed bottom-24 right-4 z-[90] flex max-w-xs items-center gap-3 rounded-2xl border border-white/20 bg-[#22120B]/95 p-3.5 text-[#FAF7F2] shadow-2xl backdrop-blur-lg sm:bottom-5">
+    <div className="animate-rise no-print fixed bottom-24 right-4 z-[90] flex max-w-xs items-center gap-3 rounded-2xl border border-white/20 bg-[#1D1009] p-3.5 text-[#FAF7F2] shadow-2xl sm:bottom-5">
       <RefreshCw className="h-5 w-5 shrink-0 text-[#F59E0B]" />
       <div className="min-w-0 flex-1 text-xs">
         <p className="font-bold">Pembaruan tersedia</p>

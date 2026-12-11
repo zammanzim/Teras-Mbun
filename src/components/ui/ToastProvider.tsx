@@ -32,7 +32,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     (message: string, kind: ToastKind = "success") => {
       const id = seq++;
       setItems((prev) => [...prev.slice(-2), { id, message, kind }]);
-      window.setTimeout(() => dismiss(id), 3400);
+      window.setTimeout(() => dismiss(id), 3200);
     },
     [dismiss],
   );
@@ -40,17 +40,18 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
+      {/* Dipasang di atas (di bawah header) supaya tidak pernah menimpa keranjang & dock bawah */}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-24 z-[125] flex flex-col items-center gap-2 px-4 sm:bottom-6"
+        className="pointer-events-none fixed inset-x-0 top-[68px] z-[125] flex flex-col items-center gap-2 px-4"
       >
         {items.map((item) => {
           const styles =
             item.kind === "error"
-              ? "bg-[#991B1B]/95 text-white border-red-400/40"
+              ? "bg-[#7F1D1D] text-white border-red-400/40"
               : item.kind === "info"
-                ? "bg-[#24140C]/95 text-[#FFF8EE] border-[#F59E0B]/35"
-                : "bg-[#14532D]/95 text-white border-emerald-400/40";
+                ? "bg-[#22120B] text-[#FFF8EE] border-[#F59E0B]/40"
+                : "bg-[#14532D] text-white border-emerald-400/40";
           const Icon =
             item.kind === "error"
               ? AlertCircle
@@ -61,7 +62,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           return (
             <div
               key={item.id}
-              className={`tm-toast-item pointer-events-auto flex max-w-md items-center gap-2.5 rounded-2xl border px-4 py-2.5 text-sm font-bold shadow-[0_14px_34px_rgba(10,5,2,0.42)] backdrop-blur-md ${styles}`}
+              className={`tm-toast-item pointer-events-auto flex max-w-md items-center gap-2.5 rounded-2xl border px-4 py-2.5 text-sm font-bold shadow-[0_12px_28px_rgba(8,3,1,0.5)] ${styles}`}
             >
               <Icon className="h-4 w-4 shrink-0" />
               <span className="leading-snug">{item.message}</span>

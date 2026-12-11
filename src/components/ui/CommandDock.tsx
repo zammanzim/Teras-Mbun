@@ -1,37 +1,24 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ReceiptText, Search, ShoppingBag, UtensilsCrossed } from "lucide-react";
+import { ReceiptText, UtensilsCrossed } from "lucide-react";
 
-type DockSlotKey = "menu" | "search" | "cart" | "orders";
+type DockSlotKey = "menu" | "orders";
 
 interface CommandDockProps {
-  cartCount?: number;
   savedOrderCount?: number;
-  searchOpen?: boolean;
-  cartOpen?: boolean;
-  onOpenSearch?: () => void;
-  onOpenCart?: () => void;
 }
 
-const COMPACT_SX = 0.8;
-const COMPACT_SY = 0.82;
+const COMPACT_SX = 0.82;
+const COMPACT_SY = 0.84;
 const COMPACT_TY = 5;
 
 /**
- * Floating Mobile Command Dock — 100% GPU-composited (adaptasi MobileBottomNav osistarpanone):
- * - Expanded (atas / scroll naik): ikon + label
- * - Compact (scroll turun): menyusut mulus pakai scale3d tanpa layout reflow
- * - Gliding Pill elastis + 60fps Hold-Scrub antar tombol + 2D Edge Rubber-Band!
+ * Floating Mobile Command Dock — 2 Slot Ramping (Menu & Pesanan):
+ * - 100% GPU transform-only (zero backdrop-blur, zero layout reflow saat scroll)
+ * - Scroll turun -> morph compact halus; Hold-Scrub 60fps + 2D Edge Rubber-Band
  */
-export function CommandDock({
-  cartCount = 0,
-  savedOrderCount = 0,
-  searchOpen = false,
-  cartOpen = false,
-  onOpenSearch,
-  onOpenCart,
-}: CommandDockProps) {
+export function CommandDock({ savedOrderCount = 0 }: CommandDockProps) {
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -39,25 +26,16 @@ export function CommandDock({
   const gliderRef = useRef<HTMLDivElement>(null);
   const gliderBodyRef = useRef<HTMLSpanElement>(null);
   const compactRef = useRef(false);
-  const badgePopKeyRef = useRef(cartCount);
 
   const glideRef = useRef({
     ready: false,
     scrubbing: false,
     left: 0,
     width: 0,
-    key: "" as string,
     timer: 0,
   });
 
-  const isOrdersPage = location.pathname.startsWith("/pesanan");
-  const activeKey: DockSlotKey = cartOpen
-    ? "cart"
-    : searchOpen
-      ? "search"
-      : isOrdersPage
-        ? "orders"
-        : "menu";
+  const activeKey: DockSlotKey = location.pathname.startsWith("/pesanan") ? "orders" : "menu";
 
   const setCompactDom = useCallback((next: boolean) => {
     if (compactRef.current === next) return;
@@ -83,11 +61,8 @@ export function CommandDock({
       const destLeft = targetEl.offsetLeft;
       const destWidth = targetEl.offsetWidth;
       const moved = st.ready && Math.abs(destLeft - st.left) > 2;
-      const isAccent = activeKey === "cart";
 
-      glider.classList.toggle("is-accent", isAccent);
       if (!animate) glider.classList.add("is-scrubbing");
-
       if (Math.abs(destWidth - st.width) > 0.5) {
         glider.style.width = `${destWidth}px`;
       }
@@ -106,13 +81,12 @@ export function CommandDock({
           if (!glideRef.current.scrubbing) glider.classList.add("is-gliding");
         });
         window.clearTimeout(st.timer);
-        st.timer = window.setTimeout(() => glider.classList.remove("is-gliding"), 380);
+        st.timer = window.setTimeout(() => glider.classList.remove("is-gliding"), 340);
       }
 
       st.ready = true;
       st.left = destLeft;
       st.width = destWidth;
-      st.key = activeKey;
     },
     [activeKey],
   );
@@ -136,17 +110,9 @@ export function CommandDock({
 
   useEffect(() => {
     setCompactDom(false);
-  }, [location.pathname, searchOpen, cartOpen, setCompactDom]);
+  }, [location.pathname, setCompactDom]);
 
-  // Saat item baru ditambahkan ke keranjang -> expand dock sebentar biar badge terlihat
-  useEffect(() => {
-    if (cartCount > badgePopKeyRef.current) {
-      setCompactDom(false);
-    }
-    badgePopKeyRef.current = cartCount;
-  }, [cartCount, setCompactDom]);
-
-  // Scroll morph GPU-only (0 layout reads, 0 React re-render)
+  // Scroll morph ringan (0 layout reads, 0 React re-render)
   useEffect(() => {
     let lastY = Math.max(0, window.scrollY || 0);
     let accum = 0;
@@ -172,8 +138,8 @@ export function CommandDock({
         dir = nextDir;
         lastY = y;
 
-        if (!glideRef.current.scrubbing && !searchOpen && !cartOpen) {
-          if (dir === 1 && y > 64 && accum >= 22) setCompactDom(true);
+        if (!glideRef.current.scrubbing) {
+          if (dir === 1 && y > 64 && accum >= 24) setCompactDom(true);
           else if (dir === -1 && accum >= 24) setCompactDom(false);
         }
       });
@@ -184,28 +150,22 @@ export function CommandDock({
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", onScroll);
     };
-  }, [searchOpen, cartOpen, setCompactDom]);
+  }, [setCompactDom]);
 
   const activateSlot = useCallback(
     (key: DockSlotKey) => {
       if (key === "menu") {
         if (location.pathname !== "/") navigate("/");
         else window.scrollTo({ top: 0, behavior: "smooth" });
-      } else if (key === "search") {
-        if (onOpenSearch) onOpenSearch();
-        else navigate("/");
-      } else if (key === "cart") {
-        if (onOpenCart) onOpenCart();
-        else navigate("/");
-      } else if (key === "orders") {
+      } else {
         if (!location.pathname.startsWith("/pesanan")) navigate("/pesanan");
         else window.scrollTo({ top: 0, behavior: "smooth" });
       }
     },
-    [location.pathname, navigate, onOpenSearch, onOpenCart],
+    [location.pathname, navigate],
   );
 
-  // Hold-Scrub 60fps + 2D Edge Rubber-Band (1:1 konsep MobileBottomNav)
+  // Hold-Scrub 60fps + Edge Rubber-Band (aktif hanya saat jari menyentuh dock)
   useEffect(() => {
     const dockEl = dockRef.current;
     if (!dockEl) return;
@@ -234,8 +194,8 @@ export function CommandDock({
     let cachedScaleX = 1;
     let cachedScaleY = 1;
     let cachedDockWidth = 0;
-    let cachedDockHeight = 60;
-    let baseGliderWidth = 64;
+    let cachedDockHeight = 58;
+    let baseGliderWidth = 112;
     let gliderHeight = 46;
     let baseDockSx = 1;
     let baseDockSy = 1;
@@ -247,7 +207,6 @@ export function CommandDock({
       left: number;
       width: number;
       center: number;
-      isAccent: boolean;
     }
 
     let cachedSlots: SlotGeo[] = [];
@@ -285,20 +244,13 @@ export function CommandDock({
           const key = (el.dataset.dockKey || "menu") as DockSlotKey;
           const left = el.offsetLeft;
           const width = el.offsetWidth;
-          return {
-            el,
-            key,
-            left,
-            width,
-            center: left + width * 0.5,
-            isAccent: key === "cart",
-          };
+          return { el, key, left, width, center: left + width * 0.5 };
         },
       );
 
       const gTop = gliderEl?.offsetTop || 5;
       gliderHeight = gliderEl?.offsetHeight || Math.max(34, cachedDockHeight - gTop * 2);
-      baseGliderWidth = st.width || cachedSlots[0]?.width || 64;
+      baseGliderWidth = st.width || cachedSlots[0]?.width || 112;
       if (gliderEl && baseGliderWidth > 0) gliderEl.style.width = `${baseGliderWidth}px`;
     };
 
@@ -343,8 +295,6 @@ export function CommandDock({
         }
       }
 
-      gliderEl.classList.toggle("is-accent", Boolean(focusedSlot?.isAccent));
-
       const firstSlot = cachedSlots[0];
       const lastSlot = cachedSlots[cachedSlots.length - 1];
       const refW = nearest.width || baseGliderWidth;
@@ -364,21 +314,21 @@ export function CommandDock({
         const overLeft = firstSlot.center - smoothRelX;
         const overRight = smoothRelX - lastSlot.center;
         if (overLeft > 0) {
-          edgeSquishX = Math.min(0.2, Math.tanh(overLeft / 60) * 0.2);
+          edgeSquishX = Math.min(0.18, Math.tanh(overLeft / 60) * 0.18);
           const effW = refW * (1 - edgeSquishX);
           const maxShift = Math.max(2, firstSlot.left - 1) + (refW - effW) * 0.5;
           baseCenterX = firstSlot.center - rubber(overLeft, maxShift);
-          tugX = -rubber(overLeft, 9);
+          tugX = -rubber(overLeft, 8);
           tugStretchX = Math.min(0.03, Math.tanh(overLeft / 90) * 0.03);
           originX = "right";
         } else if (overRight > 0) {
-          edgeSquishX = Math.min(0.2, Math.tanh(overRight / 60) * 0.2);
+          edgeSquishX = Math.min(0.18, Math.tanh(overRight / 60) * 0.18);
           const effW = refW * (1 - edgeSquishX);
           const maxShift =
             Math.max(2, cachedDockWidth - (lastSlot.left + lastSlot.width) - 1) +
             (refW - effW) * 0.5;
           baseCenterX = lastSlot.center + rubber(overRight, maxShift);
-          tugX = rubber(overRight, 9);
+          tugX = rubber(overRight, 8);
           tugStretchX = Math.min(0.03, Math.tanh(overRight / 90) * 0.03);
           originX = "left";
         }
@@ -387,22 +337,22 @@ export function CommandDock({
       const overUp = cachedDockHeight * 0.25 - smoothRelY;
       const overDown = smoothRelY - cachedDockHeight * 0.85;
       if (overUp > 0) {
-        edgeSquishY = Math.min(0.14, Math.tanh(overUp / 65) * 0.14);
-        gliderY = -rubber(overUp, 4.5);
-        tugY = -rubber(overUp, 11);
-        tugStretchY = Math.min(0.065, Math.tanh(overUp / 85) * 0.065);
+        edgeSquishY = Math.min(0.12, Math.tanh(overUp / 65) * 0.12);
+        gliderY = -rubber(overUp, 4);
+        tugY = -rubber(overUp, 9);
+        tugStretchY = Math.min(0.05, Math.tanh(overUp / 85) * 0.05);
         originY = "bottom";
       } else if (overDown > 0) {
-        edgeSquishY = Math.min(0.08, Math.tanh(overDown / 65) * 0.08);
-        gliderY = rubber(overDown, 2.5);
-        tugY = rubber(overDown, 3.5);
-        tugStretchY = Math.min(0.025, Math.tanh(overDown / 85) * 0.025);
+        edgeSquishY = Math.min(0.07, Math.tanh(overDown / 65) * 0.07);
+        gliderY = rubber(overDown, 2);
+        tugY = rubber(overDown, 3);
+        tugStretchY = Math.min(0.02, Math.tanh(overDown / 85) * 0.02);
         originY = "top";
       }
 
       if (Math.abs(tugX) > 0.05 || Math.abs(tugY) > 0.05) {
-        const dockSx = baseDockSx * (1 + tugStretchX - tugStretchY * 0.38);
-        const dockSy = baseDockSy * (1 - tugStretchX * 0.48 + tugStretchY);
+        const dockSx = baseDockSx * (1 + tugStretchX - tugStretchY * 0.35);
+        const dockSy = baseDockSy * (1 - tugStretchX * 0.45 + tugStretchY);
         const finalTy = baseDockTy + tugY;
         dockEl.classList.add("is-edge-tug");
         dockEl.style.transformOrigin = `${originX} ${originY}`;
@@ -412,10 +362,10 @@ export function CommandDock({
       }
 
       const velStretch =
-        Math.min(0.12, Math.abs(smoothVx + latestVx * 0.35) * 0.068) * (1 - edgeSquishX * 3);
-      const targetW = refW * (1 - edgeSquishX) * (1 + edgeSquishY * 0.42) * (1 + velStretch);
+        Math.min(0.1, Math.abs(smoothVx + latestVx * 0.35) * 0.06) * (1 - edgeSquishX * 3);
+      const targetW = refW * (1 - edgeSquishX) * (1 + edgeSquishY * 0.4) * (1 + velStretch);
       const targetH =
-        gliderHeight * (1 + edgeSquishX * 0.5) * (1 - edgeSquishY * 0.72) * (1 - velStretch * 0.34);
+        gliderHeight * (1 + edgeSquishX * 0.45) * (1 - edgeSquishY * 0.68) * (1 - velStretch * 0.3);
 
       const sx = baseGliderWidth > 0 ? targetW / baseGliderWidth : 1;
       const sy = gliderHeight > 0 ? targetH / gliderHeight : 1;
@@ -426,7 +376,7 @@ export function CommandDock({
 
       gliderEl.style.opacity = "1";
       gliderEl.style.transform = `translate3d(${tx.toFixed(2)}px, ${gliderY.toFixed(2)}px, 0)`;
-      gliderBodyEl.style.transform = `scale3d(${(sx * 1.03).toFixed(3)}, ${(sy * 1.03).toFixed(3)}, 1)`;
+      gliderBodyEl.style.transform = `scale3d(${(sx * 1.02).toFixed(3)}, ${(sy * 1.02).toFixed(3)}, 1)`;
 
       if (
         Math.abs(targetRelX - smoothRelX) > 0.3 ||
@@ -457,7 +407,8 @@ export function CommandDock({
       window.clearTimeout(st.timer);
 
       const fingerRelX = (clientX - cachedRectLeft) * cachedScaleX;
-      smoothRelX = st.ready && st.width > 0 ? (st.left + st.width * 0.5) * 0.52 + fingerRelX * 0.48 : fingerRelX;
+      smoothRelX =
+        st.ready && st.width > 0 ? (st.left + st.width * 0.5) * 0.52 + fingerRelX * 0.48 : fingerRelX;
       smoothRelY = cachedDockHeight * 0.5;
 
       dockEl.classList.add("is-scrub-mode");
@@ -514,7 +465,6 @@ export function CommandDock({
       const startSettleLeft = currentCenter - chosen.width * 0.5;
       gliderEl.style.width = `${chosen.width}px`;
       gliderEl.style.transform = `translate3d(${startSettleLeft.toFixed(1)}px, ${currentY.toFixed(1)}px, 0)`;
-      gliderEl.classList.toggle("is-accent", chosen.isAccent);
 
       requestAnimationFrame(() => {
         gliderEl.classList.remove("is-scrubbing");
@@ -524,7 +474,6 @@ export function CommandDock({
 
       st.left = chosen.left;
       st.width = chosen.width;
-      st.key = chosen.key;
       st.ready = true;
       activateSlot(chosen.key);
     };
@@ -594,20 +543,17 @@ export function CommandDock({
     };
   }, [activateSlot, syncGlider]);
 
+  if (typeof document === "undefined") return null;
+
   const slots: Array<{
     key: DockSlotKey;
     label: string;
     icon: typeof UtensilsCrossed;
     badge?: number;
-    accent?: boolean;
   }> = [
     { key: "menu", label: "Menu", icon: UtensilsCrossed },
-    { key: "search", label: "Cari", icon: Search },
-    { key: "cart", label: "Keranjang", icon: ShoppingBag, badge: cartCount, accent: true },
     { key: "orders", label: "Pesanan", icon: ReceiptText, badge: savedOrderCount },
   ];
-
-  if (typeof document === "undefined") return null;
 
   return createPortal(
     <nav aria-label="Navigasi cepat" className="tm-dock-wrap no-print sm:hidden">
@@ -625,18 +571,14 @@ export function CommandDock({
               type="button"
               data-dock-key={s.key}
               onClick={() => activateSlot(s.key)}
-              className={`tm-dock-slot ${isActive ? "is-active" : ""} ${s.accent ? "is-accent-slot" : ""}`}
+              className={`tm-dock-slot ${isActive ? "is-active" : ""}`}
             >
               <span className="relative flex items-center justify-center">
                 <Icon className="tm-dock-ico" strokeWidth={2.3} />
                 {typeof s.badge === "number" && s.badge > 0 && (
                   <span
                     key={`${s.key}-${s.badge}`}
-                    className={`tm-pop-bump tabular absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9.5px] font-black shadow-xs ${
-                      s.accent
-                        ? "bg-[#C2410C] text-white ring-2 ring-[#22140C]"
-                        : "bg-[#F59E0B] text-[#2A1810] ring-2 ring-[#22140C]"
-                    }`}
+                    className="tm-pop-bump tabular absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C2410C] px-1 text-[9.5px] font-black text-white ring-2 ring-[#1D1009]"
                   >
                     {s.badge}
                   </span>

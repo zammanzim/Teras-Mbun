@@ -67,7 +67,11 @@ export function GlobalBackground() {
     <div
       aria-hidden="true"
       className="no-print pointer-events-none fixed inset-0 z-0 bg-[#3a2416] bg-cover bg-center bg-no-repeat"
-      style={{ backgroundImage }}
+      style={{
+        backgroundImage,
+        transform: "translateZ(0)",
+        contain: "strict",
+      }}
     />
   );
 }

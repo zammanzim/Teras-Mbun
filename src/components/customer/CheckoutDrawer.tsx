@@ -16,7 +16,6 @@ import {
   Store,
   Tag,
   Trash2,
-  Utensils,
   UtensilsCrossed,
   X,
 } from "lucide-react";
@@ -70,14 +69,12 @@ export function CheckoutDrawer({
     const list: FulfillmentMethod[] = [];
     if (settings.fulfillment_modes.delivery) list.push("delivery");
     if (settings.fulfillment_modes.pickup) list.push("pickup");
-    if (settings.fulfillment_modes.dine_in) list.push("dine_in");
-    return list;
+    return list.length > 0 ? list : (["delivery", "pickup"] as FulfillmentMethod[]);
   }, [settings.fulfillment_modes]);
 
   const [nama, setNama] = useState("");
   const [wa, setWa] = useState("");
   const [alamat, setAlamat] = useState("");
-  const [nomorMeja, setNomorMeja] = useState("");
   const [metodeAmbil, setMetodeAmbil] = useState<FulfillmentMethod>(
     availableMethods[0] || "delivery",
   );
@@ -198,7 +195,7 @@ export function CheckoutDrawer({
         nama: nama.trim(),
         wa: waDigits,
         metode_ambil: metodeAmbil,
-        nomor_meja: metodeAmbil === "dine_in" ? nomorMeja.trim() : "",
+        nomor_meja: "",
         alamat: metodeAmbil === "delivery" ? alamat.trim() : "",
         zona_ongkir_id: metodeAmbil === "delivery" ? selectedZone?.id ?? null : null,
         metode_bayar: metodeBayar,
@@ -402,23 +399,22 @@ export function CheckoutDrawer({
           </div>
         </section>
 
-        {/* 3. Cara Terima & Zona Ongkir */}
+        {/* 3. Cara Terima & Zona Ongkir (Diantar / Ambil Toko) */}
         <section className="space-y-3 rounded-2xl border border-white/12 bg-white/[0.05] p-4">
           <h3 className="text-sm font-bold text-[#FFF8EE]">Cara Terima Pesanan</h3>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             {availableMethods.map((m) => {
               const active = metodeAmbil === m;
-              const Icon = m === "delivery" ? Bike : m === "pickup" ? Store : Utensils;
-              const label =
-                m === "delivery" ? "Diantar" : m === "pickup" ? "Ambil Toko" : "Makan Sini";
+              const Icon = m === "delivery" ? Bike : Store;
+              const label = m === "delivery" ? "Diantar" : "Ambil Toko";
               return (
                 <button
                   key={m}
                   type="button"
                   onClick={() => setMetodeAmbil(m)}
-                  className={`tm-press flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-xs font-extrabold ${
+                  className={`tm-press flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-xs font-extrabold ${
                     active
-                      ? "border-[#F59E0B] bg-[#F59E0B]/18 text-[#FBBF24] shadow-xs"
+                      ? "border-[#F59E0B] bg-[#F59E0B]/18 text-[#FBBF24]"
                       : "border-white/12 bg-white/[0.04] text-[#E7D8C9]/75 hover:border-white/25"
                   }`}
                 >
@@ -509,22 +505,6 @@ export function CheckoutDrawer({
                 </a>
               )}
             </div>
-          )}
-
-          {metodeAmbil === "dine_in" && (
-            <label className="tm-view-enter block">
-              <span className="mb-1 block text-xs font-semibold text-[#E7D8C9]/80">
-                Nomor Meja / Area Duduk (opsional)
-              </span>
-              <input
-                type="text"
-                maxLength={20}
-                value={nomorMeja}
-                onChange={(e) => setNomorMeja(e.target.value)}
-                placeholder="Misal: Meja 3 / Teras depan"
-                className={INPUT_DARK}
-              />
-            </label>
           )}
         </section>
 
