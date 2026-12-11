@@ -131,24 +131,10 @@
   }
 }
 
-/* Infinite slow compositor-only marquee (0 JS per frame!) */
-@keyframes tmMarquee {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.tm-marquee-track {
+/* Carousel track (digerakkan compositor via Web Animations API + swipe/drag user) */
+.tm-carousel-track {
   display: flex;
   width: max-content;
-  animation: tmMarquee 38s linear infinite;
-}
-.tm-marquee-wrap:hover .tm-marquee-track,
-.tm-marquee-wrap.is-paused .tm-marquee-track {
-  animation-play-state: paused;
 }
 
 /* Entrance utilities — WAJIB `backwards` agar transform dilepas setelah animasi */
@@ -906,8 +892,7 @@
   .tm-skel-dark::after,
   .tm-live-dot::after,
   .tm-toast-item,
-  .tm-toast-bar,
-  .tm-marquee-track {
+  .tm-toast-bar {
     animation: none !important;
   }
   .tm-sheet-bg,
