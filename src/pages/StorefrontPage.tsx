@@ -6,16 +6,13 @@ import {
   ArrowUp,
   BellRing,
   ChefHat,
-  Clock,
   ExternalLink,
   Flame,
   ListChecks,
   MapPin,
-  Megaphone,
   Minus,
   MoreVertical,
   Plus,
-  QrCode,
   ReceiptText,
   Search,
   Send,
@@ -331,13 +328,6 @@ export function StorefrontPage() {
     ? data.menus.filter((m) => m.tersedia && (m.stok == null || m.stok > 0)).length
     : 0;
 
-  const statusBadgeClass =
-    storeStatus?.effective_mode === "open"
-      ? "bg-emerald-500/18 text-emerald-200 border-emerald-400/35"
-      : storeStatus?.effective_mode === "preorder_only"
-        ? "bg-amber-500/20 text-amber-200 border-amber-400/35"
-        : "bg-red-500/20 text-red-200 border-red-400/35";
-
   const liveDotClass =
     storeStatus?.effective_mode === "open"
       ? "is-green"
@@ -535,146 +525,67 @@ export function StorefrontPage() {
       </header>
 
       <main className="mx-auto max-w-5xl px-4 pt-4">
-        {/* ===== HERO WELCOME GLASS CARD ===== */}
-        <section className="relative overflow-hidden rounded-3xl border border-white/16 bg-[#22120B]/74 text-[#FAF7F2] shadow-[0_18px_46px_rgba(12,6,3,0.45)] backdrop-blur-md">
-          {/* Ambient corner warm glow */}
+        {/* ===== HERO: tanpa bungkus, rata tengah, minimalis (Judul, Subjudul, Lihat Menu, Lokasi) ===== */}
+        <section className="flex min-h-[62svh] flex-col items-center justify-center px-3 py-14 text-center sm:min-h-[68svh] sm:py-20">
+          <h1
+            style={{ "--tm-i": 0 } as CSSProperties}
+            className="tm-card-enter font-display text-5xl font-bold leading-[1.06] tracking-tight text-[#FFF8EE] drop-shadow-[0_6px_26px_rgba(12,5,2,0.78)] sm:text-6xl"
+          >
+            {(() => {
+              const name = (settings?.store_name || "Teras Mbun").trim();
+              const parts = name.split(/\s+/);
+              if (parts.length >= 2) {
+                return (
+                  <>
+                    {parts[0]}{" "}
+                    <span className="text-[#FBBF24]">{parts.slice(1).join(" ")}</span>
+                  </>
+                );
+              }
+              return name;
+            })()}
+          </h1>
+
+          <p
+            style={{ "--tm-i": 1 } as CSSProperties}
+            className="tm-card-enter mt-4 max-w-md text-sm font-medium leading-relaxed text-[#FFF8EE]/92 drop-shadow-[0_2px_14px_rgba(12,5,2,0.82)] sm:text-base"
+          >
+            {settings?.tagline ||
+              "Jajanan hangat & minuman segar, dibuat langsung pas kamu pesan."}
+          </p>
+
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-14 -top-14 h-52 w-52 rounded-full bg-[#F59E0B]/22 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-16 -left-12 h-48 w-48 rounded-full bg-[#C2410C]/20 blur-3xl"
-          />
+            style={{ "--tm-i": 2 } as CSSProperties}
+            className="tm-card-enter mt-7 flex flex-wrap items-center justify-center gap-3"
+          >
+            <button
+              type="button"
+              onClick={scrollToCatalog}
+              className="tm-press inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] px-6 py-3.5 text-sm font-black text-[#2A1810] shadow-[0_10px_28px_rgba(245,158,11,0.42)]"
+            >
+              <span>Lihat Menu</span>
+              <ArrowDown className="h-4 w-4" />
+            </button>
 
-          <div className="relative z-10 p-5 sm:p-8">
-            <div className="flex flex-wrap items-center gap-2">
-              {storeStatus && (
-                <span
-                  className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-extrabold ${statusBadgeClass}`}
-                >
-                  <span className={`tm-live-dot ${liveDotClass}`} />
-                  {storeStatus.label}
-                </span>
-              )}
-              {storeStatus?.today_hours && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/10 px-3 py-1 text-xs font-semibold text-[#FDE68A]">
-                  <Clock className="h-3.5 w-3.5" /> {storeStatus.today_hours}
-                </span>
-              )}
-              {!loading && data && (
-                <span className="hidden items-center gap-1.5 rounded-full border border-white/12 bg-white/8 px-3 py-1 text-xs font-semibold text-[#FFF8EE]/85 sm:inline-flex">
-                  <Sparkles className="h-3.5 w-3.5 text-[#FBBF24]" /> {availableCount} menu siap
-                  dipesan
-                </span>
-              )}
-            </div>
-
-            <div className="mt-4 grid gap-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] md:items-end">
-              <div>
-                <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#FBBF24]">
-                  Warung Hangat · Pesan Tanpa Antre
-                </p>
-                <h1 className="font-display mt-1.5 text-3xl font-bold leading-[1.1] tracking-tight text-[#FFF8EE] sm:text-4xl">
-                  {settings?.store_name || "Teras Mbun"}
-                </h1>
-                <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[#E7D8C9]">
-                  {settings?.tagline ||
-                    "Jajanan hangat, pedas nampol & minuman segar — dimasak dadakan pas kamu pesan."}
-                </p>
-
-                {/* CTA Row */}
-                <div className="mt-5 flex flex-wrap items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={scrollToCatalog}
-                    className="tm-press inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] px-5 py-3 text-xs font-black text-[#2A1810] shadow-[0_8px_22px_rgba(245,158,11,0.38)] sm:text-sm"
-                  >
-                    <span>Lihat Menu</span>
-                    <ArrowDown className="h-4 w-4" />
-                  </button>
-
-                  {totalItems > 0 ? (
-                    <button
-                      type="button"
-                      onClick={() => setCheckoutOpen(true)}
-                      className="tm-press inline-flex items-center gap-2 rounded-2xl bg-[#C2410C] px-4 py-3 text-xs font-extrabold text-white shadow-[0_8px_22px_rgba(194,65,12,0.4)] hover:bg-[#EA580C] sm:text-sm"
-                    >
-                      <ShoppingBag className="h-4 w-4" />
-                      <span>
-                        Keranjang ({totalItems}) · {formatRupiah(totalCartPrice)}
-                      </span>
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setSpotlightOpen(true)}
-                      className="tm-press inline-flex items-center gap-2 rounded-2xl border border-white/18 bg-white/12 px-4 py-3 text-xs font-bold text-[#FFF8EE] hover:bg-white/20 sm:text-sm"
-                    >
-                      <Search className="h-4 w-4 text-[#FBBF24]" />
-                      <span>Cari Favoritmu</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Quick Feature Mini-Cards */}
-              <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
-                <div className="rounded-2xl border border-white/12 bg-white/[0.07] p-3 backdrop-blur-xs">
-                  <Flame className="h-4 w-4 text-[#F97316]" />
-                  <p className="mt-1.5 text-xs font-extrabold text-[#FFF8EE]">Atur Pedas</p>
-                  <p className="mt-0.5 text-[10.5px] leading-snug text-[#E7D8C9]/75">
-                    Pilih level 0–5 sesukamu
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-white/12 bg-white/[0.07] p-3 backdrop-blur-xs">
-                  <QrCode className="h-4 w-4 text-[#FBBF24]" />
-                  <p className="mt-1.5 text-xs font-extrabold text-[#FFF8EE]">QRIS / Tunai</p>
-                  <p className="mt-0.5 text-[10.5px] leading-snug text-[#E7D8C9]/75">
-                    Ambil toko atau diantar
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-white/12 bg-white/[0.07] p-3 backdrop-blur-xs">
-                  <BellRing className="h-4 w-4 text-emerald-400" />
-                  <p className="mt-1.5 text-xs font-extrabold text-[#FFF8EE]">Pantau Live</p>
-                  <p className="mt-0.5 text-[10.5px] leading-snug text-[#E7D8C9]/75">
-                    Update dapur otomatis
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Alamat & Notice */}
-            {(settings?.alamat_toko || settings?.gmaps_url || settings?.banner_notice) && (
-              <div className="mt-5 space-y-3 border-t border-dashed border-white/15 pt-4">
-                {(settings?.alamat_toko || settings?.gmaps_url) && (
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#E7D8C9]/90">
-                    {settings?.alamat_toko && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <MapPin className="h-3.5 w-3.5 text-[#F59E0B]" />
-                        {settings.alamat_toko}
-                      </span>
-                    )}
-                    {settings?.gmaps_url && (
-                      <a
-                        href={settings.gmaps_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-bold text-[#FBBF24] underline decoration-[#FBBF24]/50 underline-offset-4 hover:text-[#FDE68A]"
-                      >
-                        Buka Google Maps <ExternalLink className="h-3 w-3" />
-                      </a>
-                    )}
-                  </div>
-                )}
-
-                {settings?.banner_notice && (
-                  <div className="flex items-start gap-2.5 rounded-2xl border border-[#F59E0B]/40 bg-[#F59E0B]/16 px-3.5 py-2.5 text-xs text-[#FEF3C7]">
-                    <Megaphone className="mt-0.5 h-4 w-4 shrink-0 text-[#FBBF24]" />
-                    <span className="leading-relaxed">{settings.banner_notice}</span>
-                  </div>
-                )}
-              </div>
+            {settings?.gmaps_url ? (
+              <a
+                href={settings.gmaps_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={settings.alamat_toko || "Buka lokasi di Google Maps"}
+                className="tm-press inline-flex items-center gap-2 rounded-2xl border border-white/28 bg-[#22120B]/48 px-5 py-3.5 text-sm font-bold text-[#FFF8EE] shadow-[0_8px_22px_rgba(10,5,2,0.35)] backdrop-blur-md hover:bg-[#22120B]/72"
+              >
+                <MapPin className="h-4 w-4 text-[#FBBF24]" />
+                <span>Lokasi</span>
+              </a>
+            ) : (
+              <span
+                title={settings?.alamat_toko || "Lokasi Teras Mbun"}
+                className="inline-flex items-center gap-2 rounded-2xl border border-white/24 bg-[#22120B]/44 px-5 py-3.5 text-sm font-bold text-[#FFF8EE] backdrop-blur-md"
+              >
+                <MapPin className="h-4 w-4 text-[#FBBF24]" />
+                <span>Lokasi</span>
+              </span>
             )}
           </div>
         </section>
